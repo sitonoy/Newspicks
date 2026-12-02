@@ -36,3 +36,5 @@ python scripts/newspick.py --now
 - **GitHub Pages 設定**: Settings > Pages > Source = "Deploy from a branch" / Branch = `main` / Folder = `/docs`。※公開リポジトリだと HTML が誰でも閲覧可能。
 - **HTML_BASE_URL**: リンクのベース URL。既定 `https://sitonoy.github.io/Newspicks`。変更時は Settings > Secrets and variables > Actions > Variables に `HTML_BASE_URL` を登録。
 - **keepalive**: 毎回 `gh workflow enable` を実行し、60日無活動による schedule 自動無効化を防止。さらに最終コミットが30日以上前なら空コミットを push。Actions が無効化された場合は Actions タブから手動で Enable。
+
+構成・失敗時の自動対応の全体像は [ARCHITECTURE.md](ARCHITECTURE.md) を参照。
