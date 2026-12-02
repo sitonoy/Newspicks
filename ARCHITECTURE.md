@@ -10,7 +10,11 @@ Newspicks の構成説明（ブラックボックス解消用）。`docs/` は G
 | `.github/workflows/newspick-heal.yml` | 失敗時の自動対応、成功時の Issue 自動クローズ | Newspick Daily 完了のたび |
 | `scripts/newspick.py` | 収集・AI分析・Notion転記・検証・status JSON出力 | newspick.yml の collect ジョブ |
 | `scripts/newspick_verify.py` | Notion ページの検証・再試行（最大3回） | newspick.py から呼出 |
-| `scripts/newspick_html.py` | Top Pick の HTML と `docs/index.html` 生成 | newspick.py から呼出 |
+| `scripts/newspick_html.py` | Top Pick の HTML（スライドデッキ）と `docs/index.html` 生成、Notion へのリンク/embed 挿入 | newspick.py から呼出 |
+| `scripts/newspick_images.py` | 各記事 URL に HTTP GET し og:image / twitter:image / image_src / 本文 img の順で画像 URL を取得（Google アラートのリダイレクトは実 URL に解決）。画像は保存せず URL のみ返す。失敗は None（orb フォールバック）。LLM 不使用 | newspick_html.py から呼出 |
+| `scripts/image_blocklist.txt` | 画像表示を外すドメイン一覧（権利者要請時に追記） | newspick_images.py が参照 |
+| `scripts/newspick_visual.py` | （既定OFF）Gemini 図解スペック。環境変数 `VISUAL_SPECS=1` のときだけ見出しの上書きに使用。newspick.yml では有効化していない | newspick_html.py から任意呼出 |
+| `scripts/newspick_diagram.py` | インパクトメーター（SVG）。旧図解（before_after 等）は現行デッキでは未使用 | newspick_html.py から呼出 |
 | `scripts/x_draft_generator.py` | X 投稿下書きを Notion に追記 | newspick.yml の x_draft ジョブ |
 | `scripts/heal/classify_failure.py` | 失敗ログのルールベース分類（秘密情報はマスク） | heal ワークフロー内 |
 | `scripts/heal/upsert_issue.sh` | action-required Issue の作成/追記（重複防止） | heal ワークフロー内 |
@@ -18,12 +22,18 @@ Newspicks の構成説明（ブラックボックス解消用）。`docs/` は G
 | `docs/` | 公開 HTML（GitHub Pages、bot が自動コミット） | newspick.yml が更新 |
 | `newspick_status.json` | 実行結果（artifact `newspick-status`、30日保持） | 実行ごとに生成 |
 
+## 画像の扱い（著作権・運用）
+
+- 画像は出典元の **hotlink**（`<img src=元URL referrerpolicy="no-referrer">`）。リポジトリ・docs に保存・再配布しない。各画像に出典（媒体名）を必ず併記。
+- 読み込めない場合は orb グラデーション＋記事アイコンにフォールバック。
+- 権利者から要請があった場合: `scripts/image_blocklist.txt` に該当ドメインを1行追記 → HTML 再生成（または該当記事の `<img>` を削除）。`NEWSPICK_IMAGES=0` で画像取得を全停止できる。
+
 ## 1日の流れ
 
 ```
 07:00 JST  Newspick Daily 起動
   collect:  収集(RSS/arXiv) -> Gemini分析 -> Notionページ作成 -> 検証(最大3回)
-            -> HTML生成 -> docs/ を bot が commit&push -> status JSON を artifact 保存
+            -> 画像URL取得(HTTP GETのみ、失敗時はorbフォールバック) -> HTML生成(LLM追加呼出なし) -> docs/ を bot が commit&push -> status JSON を artifact 保存
   x_draft:  (collect成功後) X下書きを Notion に追記
 完了 -> Newspick Heal 起動
   成功: open な action-required Issue があれば「復旧しました」コメント+クローズ

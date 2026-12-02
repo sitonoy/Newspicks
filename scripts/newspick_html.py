@@ -7,15 +7,20 @@
 base_url 未指定なら file:// URL。Notion が拒否したらパスをテキストで挿入（フォールバック）。
 base_url 指定時は {base_url}/{date}.html。二重挿入はしない。
 
-HTML は 16:9（1280x720 基準）のスライドデッキ: 表紙 → Top Pick 1記事1枚 → まとめ/出典一覧。
+HTML は 16:9（1280x720 基準）のスライドデッキ: 表紙（全記事の画像モザイク）→ Top Pick 1記事1枚（記事画像＋出来事→影響→打ち手）→ まとめ（図解マトリクス）。
+画像は newspick_images が og:image 等の URL を取得し、元 URL を hotlink（保存しない・出典名併記）。取得失敗は orb＋アイコンにフォールバック。
+追加の LLM 呼び出しは無し（ポイントは Notion の要約・ビジネス活用・インパクトから抽出）。newspick_visual は VISUAL_SPECS=1 のときだけ別途利用可。
 ←→キー・クリック・スワイプで移動、印刷時は 1 スライド 1 ページ。JS/CSS はインライン、外部リソースなし。
 """
 import datetime
 import html
 import logging
+import os
 import re
 from pathlib import Path
 
+from newspick_diagram import impact_meter
+from newspick_images import fetch_media
 from newspick_verify import NotionClient, NotionError, TREND_KEY, plain, top_pick_toggles
 
 LINK_LABEL = "📄 Top Pick HTML版"
@@ -89,35 +94,49 @@ html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--s
 a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
 .slide{position:relative;width:1280px;height:720px;background:#fff;overflow:hidden;padding:44px 64px 0;display:flex;flex-direction:column;page-break-after:always}
 .slide::before{content:"";position:absolute;right:-140px;top:-160px;width:420px;height:420px;border-radius:50%;
-background:radial-gradient(circle at 40% 40%,var(--peach),var(--lav) 55%,rgba(200,184,224,0) 72%);opacity:.35;pointer-events:none}
+background:radial-gradient(circle at 40% 40%,var(--peach),var(--lav) 55%,rgba(200,184,224,0) 72%);opacity:.3;pointer-events:none}
 .slide>*{position:relative}
 .top{display:flex;gap:10px;align-items:center;height:26px;flex:0 0 auto}
 .badge{display:inline-block;background:var(--strong);color:var(--ink);font-size:12px;font-weight:600;letter-spacing:.96px;padding:4px 10px;border-radius:9999px}
 .slide h1{margin:14px 0 0;font-family:var(--serif);font-weight:300;font-size:29.3px;line-height:1.3;letter-spacing:-.2px;color:var(--ink);flex:0 0 auto;word-break:auto-phrase;max-width:1040px}
-.c{flex:1;min-height:0;margin:26px 0 76px;display:flex;flex-direction:column;justify-content:center}
+.c{flex:1;min-height:0;margin:22px 0 76px;display:flex;flex-direction:column;justify-content:center}
+.split{display:grid;grid-template-columns:736px 1fr;gap:48px;align-items:center}
+.fig{display:block}
+.side{display:flex;flex-direction:column;gap:30px;padding-top:6px}
+.colh{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.2;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:8px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:flex-end}
+.side p{margin:0;font-size:24px;line-height:1.55;color:var(--ink);word-break:auto-phrase}
+.lv{display:flex;align-items:center;gap:16px;font-size:24px;font-weight:600}
+.chips{display:grid;gap:8px}
+.chip{background:var(--strong);color:var(--ink);font-size:18px;font-weight:500;padding:6px 12px;line-height:1.2}
 .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:start}
 .col{display:flex;flex-direction:column;gap:30px}
-.colh{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.2;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:8px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:flex-end}
-.colh .badge{font-family:var(--sans)}
-.col ul,.col p{margin:0;font-size:26px;line-height:1.55;color:var(--body)}
+.col ul,.col p{margin:0;font-size:24px;line-height:1.55;color:var(--body)}
 .col ul{padding-left:24px}
 .col li{margin:0 0 12px}
-.src{position:absolute;left:64px;right:64px;bottom:50px;font-size:12px;color:var(--muted);height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.foot{position:absolute;left:64px;right:64px;bottom:14px;padding-top:7px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.src{position:absolute;left:64px;right:64px;bottom:50px;font-size:13px;color:var(--muted);height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.foot{position:absolute;left:64px;right:64px;bottom:14px;padding-top:7px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
 .foot b{color:var(--ink);font-weight:500}
-.cover{background:#fafafa;padding-top:0;justify-content:center}
-.cover::before{right:auto;left:380px;top:70px;width:640px;height:640px;opacity:.55;
+.cover{background:#fafafa;padding-top:40px}
+.cover::before{right:auto;left:300px;top:-60px;width:760px;height:760px;opacity:.5;
 background:radial-gradient(circle at 35% 35%,var(--mint),var(--sky) 38%,var(--lav) 62%,rgba(232,184,196,0) 74%)}
-.cover .big{font-family:var(--serif);font-weight:300;font-size:80px;line-height:1.05;letter-spacing:-1.9px;margin:0}
-.cover .sub{font-size:24px;color:var(--body);margin-top:22px;font-weight:400}
-.cover .meta{font-size:12px;font-weight:600;letter-spacing:.96px;color:var(--muted);margin-bottom:22px}
+.cover .meta{font-size:13px;font-weight:600;letter-spacing:.96px;color:var(--body);margin-bottom:6px}
+.cover .big{font-family:var(--serif);font-weight:300;font-size:60px;line-height:1.1;letter-spacing:-1.5px;margin:0;max-width:none}
+.cover .map{margin-top:26px}
+.map a{cursor:pointer;text-decoration:none}
+.map a:hover rect:first-of-type{fill:#e7e5e4}
 .slide table{border-collapse:collapse;width:100%;flex:0 0 auto}
-.slide th{text-align:left;font-size:24px;font-weight:700;color:var(--ink);padding:0 12px 10px 0;border-bottom:2px solid var(--ink)}
-.slide td{font-size:21px;line-height:1.35;color:var(--body);padding:11px 12px 11px 0;border-bottom:1px solid var(--hair);vertical-align:middle}
+.slide th{text-align:left;font-size:27px;font-weight:700;color:var(--ink);padding:0 12px 10px 0;border-bottom:2px solid var(--ink)}
+.slide td{font-size:24px;line-height:1.3;color:var(--body);padding:5px 12px 5px 0;border-bottom:1px solid var(--hair);vertical-align:middle}
 .slide tr:last-child td{border-bottom:0}
-.slide td.n{width:64px;color:var(--muted)}
-.slide td.s,.slide td.l{white-space:nowrap}
-.slide td.t{color:var(--ink);font-weight:500}
+.slide .roomy td{padding-top:15px;padding-bottom:15px}
+.slide td.n{width:56px;font-family:var(--serif);font-size:26px;color:var(--muted)}
+.slide td.t{color:var(--ink);font-weight:600}
+.slide td.t span{display:block;font-weight:400;font-size:20px;color:var(--body);margin-top:1px}
+.slide td.k{width:250px}
+.slide td.k .chip{font-size:16px;padding:3px 8px;margin:2px 4px 2px 0;display:inline-block}
+.slide td.s{width:240px;font-size:18px}
+.slide td.l{width:112px;font-size:18px;white-space:nowrap}
+.slide td.l svg{vertical-align:middle;margin-right:8px}
 .pager{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;z-index:9}
 .pager button{border:0;background:var(--pill);color:#fff;border-radius:0;width:40px;height:40px;font-size:16px;cursor:pointer}
 @media screen{
@@ -131,6 +150,68 @@ html,body{background:#fff}
 .slide{margin:0;transform:none;box-shadow:none;break-after:page}
 .pager{display:none}
 }
+.top .no{margin-left:auto;font-family:var(--serif);font-size:22px;color:var(--muted)}
+.fg{margin:0}
+.pic{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 30% 30%,var(--peach),var(--lav) 55%,var(--sky) 100%)}
+.pic .ico{opacity:.55}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.fg figcaption{margin-top:6px;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow{display:flex;align-items:stretch;gap:0}
+.cd{flex:1;min-width:0;background:var(--strong);padding:16px 18px}
+.cd.hi{background:var(--pill);color:#fff}
+.cd .tg{display:inline-block;background:var(--ink);color:#fff;font-size:16px;font-weight:600;padding:3px 12px;margin:0 0 10px}
+.cd.hi .tg{background:var(--mint);color:var(--ink)}
+.cd p{margin:0;font-size:20px;line-height:1.45;word-break:auto-phrase}
+.sp2{display:grid;grid-template-columns:1fr 432px;gap:36px;align-items:center}
+.vf{display:flex;flex-direction:column}
+.vf .cd{display:flex;gap:18px;align-items:flex-start;padding:20px 20px}
+.vf .cd .tg{flex:0 0 84px;text-align:center;padding:3px 0;margin:2px 0 0}
+.vf .cd p{font-size:23px}
+.vf .ar{flex:0 0 auto;height:26px;justify-content:flex-start;padding-left:44px}
+.vf .ar svg{transform:rotate(90deg);width:28px;height:20px}
+.rc .facts{border-left:0;padding-left:0;margin-top:14px;gap:10px}
+.rc .fl{flex-basis:92px}
+.rc .nums b{font-size:34px}
+.rc .ents .chip{font-size:19px;padding:4px 12px}
+.rc .imp svg{width:120px;height:28px}
+.rc .imp b{font-size:22px}
+.big .cd{padding:22px 24px}
+.big .cd p{font-size:24px}
+.ar{flex:0 0 52px;display:flex;align-items:center;justify-content:center}
+.row2{display:flex;gap:28px;align-items:center;margin-top:22px}
+.row2 .fg{flex:0 0 352px}
+.facts{flex:1;display:flex;flex-direction:column;gap:22px;border-left:2px solid var(--ink);padding-left:28px}
+.fr{display:flex;align-items:center;gap:20px;min-height:0}
+.fl{flex:0 0 96px;font-size:16px;font-weight:600;color:var(--muted)}
+.nums{display:flex;gap:28px;align-items:baseline;flex-wrap:wrap}
+.nums b{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1;letter-spacing:-1px}
+.ents{display:flex;flex-wrap:wrap;gap:8px}
+.ents .chip{font-size:22px;padding:6px 14px}
+.imp{display:flex;align-items:center;gap:14px}
+.imp svg{width:150px;height:35px}
+.imp b{font-size:26px}
+.tg.k{background:var(--strong);color:var(--ink);font-size:16px;font-weight:600;padding:4px 12px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0 76px;flex:1;min-height:0}
+.cc{position:relative;display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.82);border:1px solid var(--hair);padding:14px 18px;text-decoration:none;color:var(--ink);min-height:0}
+.cc .n{font-family:var(--serif);font-size:34px;line-height:1;color:var(--muted)}
+.cc .h{font-size:21px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:auto-phrase}
+.cc .m{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);gap:8px}
+.cc .m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pic.sm{width:96px;aspect-ratio:16/9}
+.pic.sm .ico{width:28px;height:28px}
+.slide table.mx{table-layout:fixed}
+.slide table.mx td,.slide table.mx th{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slide table.mx th{font-size:20px;padding-bottom:8px}
+.slide table.mx td.t{font-size:21px}
+.slide table.mx td.t span{font-size:18px;overflow:hidden;text-overflow:ellipsis}
+.slide table.mx td.n{width:56px}
+.slide table.mx td.k .chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.slide td.th{width:110px;padding-right:14px}
+.slide td.l{width:150px}
+.slide td.k{width:190px}
+.slide td.s{width:200px}
+.slide td.l svg{margin-right:0}
 """
 
 _DECK_JS = """
@@ -144,57 +225,159 @@ var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1);
 addEventListener('keydown',function(e){var c=e.key;
 if(c==='ArrowRight'||c==='PageDown'||c===' ')go(1);else if(c==='ArrowLeft'||c==='PageUp')go(-1);
 else if(c==='Home')show(0);else if(c==='End')show(n-1)});
-addEventListener('click',function(e){if(e.target.closest('a,button'))return;go(e.clientX<innerWidth*0.3?-1:1)});
+addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();show(parseInt(g.getAttribute('data-go'),10)-1);return}
+if(e.target.closest('a,button'))return;go(e.clientX<innerWidth*0.3?-1:1)});
 var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
 addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
 document.getElementById('prev').onclick=function(){go(-1)};document.getElementById('next').onclick=function(){go(1)};
 })();
 """
 
+SUMMARY_PER_PAGE = 6
+
+_ICON = ('<svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true">'
+         '<rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg>')
+
 
 def _foot(date_str: str, n: int, total: int) -> str:
     return f'<div class="foot"><span><b>AI Top Pick</b>　{html.escape(date_str)}</span><span>{n} / {total}</span></div>'
 
 
-def render_html(nc: NotionClient, date_str: str, blocks: list[dict]) -> str:
-    arts = [_parse_article(nc, tg) for tg in top_pick_toggles(blocks)]
-    total = 1 + max(len(arts), 1) + 1  # 表紙 + 記事(0件でも1枚) + まとめ
-    slides: list[str] = []
+def _cut(s: str, n: int) -> str:
+    """n 字以内に収める。句読点（、）で切れる所があればそこで、無ければ … 付きで切る"""
+    s = s.strip().rstrip("。")
+    if len(s) <= n:
+        return s
+    k = s.rfind("、", 0, n)
+    if k >= n * 0.5:
+        return s[:k]
+    return s[:n - 1] + "…"
 
-    slides.append(
-        f'<section class="slide cover"><div class="meta">{html.escape(date_str)}</div>'
-        f'<h1 class="big">AI Top Pick</h1><div class="sub">本日の注目AIニュース {len(arts)} 件</div>'
-        f'{_foot(date_str, 1, total)}</section>')
 
-    for i, a in enumerate(arts, 2):
-        level = f'<span class="badge">{html.escape(a["level"])}</span>' if a["level"] else ""
-        top = f'<div class="top"><span class="badge">{html.escape(a["cat"] or "AI NEWS")}</span></div>'
-        left = f'<div class="col"><div><div class="colh">要約</div>{_ul(_sentences(a["summary"]))}</div></div>'
-        right = ('<div class="col">'
-                 f'<div><div class="colh">ビジネス活用</div>{_ul(_sentences(a["biz"]))}</div>'
-                 f'<div><div class="colh"><span>インパクト</span>{level}</div>{_ul(_sentences(a["impact"]))}</div>'
-                 '</div>')
-        src = "出典: " + _link(a["url"], a["source"] or "記事") + (f"（{html.escape(a['date'])}）" if a["date"] else "")
-        slides.append(
-            f'<section class="slide">{top}<h1>{html.escape(a["title"])}</h1>'
-            f'<div class="c"><div class="cols">{left}{right}</div></div>'
-            f'<div class="src">{src}</div>{_foot(date_str, i, total)}</section>')
+def _first(text: str, n: int) -> str:
+    ss = _sentences(text)
+    return _cut(ss[0], n) if ss else ""
+
+
+def _headline(title: str, n: int = 40) -> str:
+    t = re.sub(r"\s+[-－–|｜]\s+[^-－–|｜]{2,24}$", "", title.strip())  # 末尾の「 - 媒体名」を除去
+    return _cut(t, n)
+
+
+def _media(a: dict, m: dict | None) -> tuple[str, str, str]:
+    """(画像URL, 媒体名, 記事URL) — 画像取得に失敗した場合は画像URLが空"""
+    m = m or {}
+    return m.get("image") or "", m.get("site") or a["source"] or "記事", m.get("url") or a["url"]
+
+
+def _pic(img: str, cls: str = "pic") -> str:
+    """16:9 トリミングの画像枠。画像が無い/読めない場合は orb＋記事アイコン（枠の背景）にフォールバック。
+    画像は元 URL を hotlink（保存・再配布しない）"""
+    tag = (f'<img src="{html.escape(img, quote=True)}" alt="" referrerpolicy="no-referrer" '
+           f'onerror="this.remove()">') if img else ""
+    return f'<div class="{cls}">{_ICON}{tag}</div>'
+
+
+_NUM = re.compile(r"(?:約|最大|累計)?\d[\d,.]*\s*(?:%|％|兆|億|万|ドル|円|倍|社|人|件|GW|MW|TB|ギガワット)")
+_ENT = re.compile(r"[A-Z][A-Za-z0-9]{2,}")
+_ENT_SKIP = {"CEO", "The", "NHK"}
+
+
+def _facts(a: dict) -> tuple[list[str], list[str]]:
+    """本文から数値（単位付き）と主要な固有名詞を抽出（API不使用）"""
+    text = " ".join([a["title"], a["summary"], a["impact"]])
+    nums = []
+    for m in _NUM.finditer(text):
+        v = m.group(0).strip()
+        if v not in nums:
+            nums.append(v)
+    ents = []
+    for m in _ENT.finditer(a["title"] + " " + a["summary"]):
+        v = m.group(0)
+        if v not in _ENT_SKIP and v not in ents:
+            ents.append(v)
+    return nums[:3], ents[:4]
+
+
+def _article_slide(a: dict, m: dict | None, n: int, total: int, date_str: str) -> str:
+    img, site, url = _media(a, m)
+    big = not img  # 画像が無い記事は図解を大きく
+    lim = 80 if big else 56
+    steps = [("出来事", _first(a["summary"], lim), ""), ("影響", _first(a["impact"], lim), ""), ("打ち手", _first(a["biz"], lim), " hi")]
+    arrow = ('<span class="ar"><svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true">'
+             '<path d="M0 12h32M22 3l10 9-10 9" fill="none" stroke="#0c0a09" stroke-width="2.5"/></svg></span>')
+    cards = arrow.join(f'<div class="cd{h}"><span class="tg">{k}</span><p>{html.escape(t)}</p></div>' for k, t, h in steps if t)
+    nums, ents = _facts(a)
+    level = html.escape(a["level"] or "-")
+    facts = ""
+    if ents:
+        facts += '<div class="fr"><span class="fl">主な主体</span><div class="ents">' + "".join(f'<span class="chip">{html.escape(x)}</span>' for x in ents[:3]) + "</div></div>"
+    if nums:
+        facts += '<div class="fr"><span class="fl">数値</span><div class="nums">' + "".join(f"<b>{html.escape(x)}</b>" for x in nums) + "</div></div>"
+    facts += f'<div class="fr"><span class="fl">インパクト</span><div class="imp">{impact_meter(a["level"])}<b>{level}</b></div></div>'
+    fig = (f'<figure class="fg">{_pic(img)}<figcaption>画像: {html.escape(site)}（出典元より引用）</figcaption></figure>') if img else ""
+    top = f'<div class="top"><span class="badge">{html.escape(a["cat"] or "AI NEWS")}</span><span class="no">No.{n - 1:02d}</span></div>'
+    if img:
+        body = (f'<div class="sp2"><div class="flow vf">{cards}</div><div class="rc">{fig}<div class="facts">{facts}</div></div></div>')
+    else:
+        body = f'<div class="flow big">{cards}</div><div class="row2"><div class="facts">{facts}</div></div>'
+    src = "出典: " + _link(url, site) + (f"（{html.escape(a['date'])}）" if a["date"] else "")
+    return (f'<section class="slide" data-kind="article">{top}<h1>{html.escape(_headline(a.get("headline") or a["title"]))}</h1>'
+            f'<div class="c">{body}</div><div class="src">{src}</div>{_foot(date_str, n, total)}</section>')
+
+
+def _cover(date_str: str, arts: list[dict], media: list, total: int) -> str:
+    """表紙は画像なし（番号付きの見出しカード一覧）。画像は各記事スライド内のみ"""
+    tiles = ""
+    for i, a in enumerate(arts):
+        _, site, _ = _media(a, media[i])
+        tiles += (f'<a class="cc" href="#{i + 2}" data-go="{i + 2}"><span class="n">{i + 1:02d}</span>'
+                  f'<span class="h">{html.escape(_headline(a.get("headline") or a["title"], 36))}</span>'
+                  f'<span class="m"><span>{html.escape(_cut(a["cat"], 12))}</span><span>{html.escape(site)}</span></span></a>')
+    grid = f'<div class="cgrid">{tiles}</div>' if arts else ""
+    return (f'<section class="slide cover"><div class="meta">{html.escape(date_str)}　AI TOP PICK {len(arts)} 件</div>'
+            f'<h1 class="big">今日のAIを1枚で</h1>{grid}{_foot(date_str, 1, total)}</section>')
+
+
+def _summary_slides(arts: list[dict], media: list, first_no: int, total: int, date_str: str) -> list[str]:
+    high = sum(1 for a in arts if a["level"].lower().startswith("high"))
+    pages = max(1, -(-len(arts) // SUMMARY_PER_PAGE))
+    per = -(-len(arts) // pages) if arts else 0  # 均等に分けて最終ページだけ極端に空くのを避ける
+    chunks = [list(range(i, min(i + per, len(arts)))) for i in range(0, len(arts), per)] if arts else [[]]
+    out = []
+    for p, idxs in enumerate(chunks):
+        rows = ""
+        for i in idxs:
+            a = arts[i]
+            img, site, url = _media(a, media[i])
+            sw = _first(a["biz"], 25)
+            rows += (f'<tr><td class="n">{i + 1:02d}</td><td class="th">{_pic(img, "pic sm")}</td>'
+                     f'<td class="t">{html.escape(_headline(a["title"], 21))}<span>{html.escape(sw)}</span></td>'
+                     f'<td class="k"><span class="chip">{html.escape(_cut(a["cat"], 9))}</span></td>'
+                     f'<td class="l">{impact_meter(a["level"])}</td>'
+                     f'<td class="s">{_link(url, site)}</td></tr>')
+        table = ('<table class="mx"><colgroup><col style="width:56px"><col style="width:112px"><col><col style="width:172px"><col style="width:128px"><col style="width:176px"></colgroup><tr><th>No.</th><th></th><th>出来事と打ち手</th><th>分野</th><th>インパクト</th><th>出典</th></tr>'
+                 f'{rows}</table>') if idxs else '<div class="col"><p>該当する記事なし</p></div>'
+        page = f"（{p + 1}/{len(chunks)}）" if len(chunks) > 1 else ""
+        lead = f"本日の{len(arts)}件はいずれもインパクト High" if high == len(arts) else f"本日の{len(arts)}件のうち{high}件がインパクト High"
+        title = f"{lead}{page}" if arts else "本日の Top Pick はなし"
+        out.append(f'<section class="slide"><div class="top"><span class="badge">SUMMARY</span></div>'
+                   f'<h1>{html.escape(title)}</h1><div class="c">{table}</div>{_foot(date_str, first_no + p, total)}</section>')
+    return out
+
+
+def render_deck(date_str: str, arts: list[dict], media: list) -> str:
+    """arts と同じ長さの media（画像URL・媒体名。空 dict/None 可）から HTML 全体を生成"""
+    media = list(media) + [None] * (len(arts) - len(media))
+    n_sum = max(1, -(-len(arts) // SUMMARY_PER_PAGE))
+    total = 1 + max(len(arts), 1) + n_sum
+    slides = [_cover(date_str, arts, media, total)]
+    for i, (a, m) in enumerate(zip(arts, media), 2):
+        slides.append(_article_slide(a, m, i, total, date_str))
     if not arts:
-        slides.append(
-            f'<section class="slide"><div class="top"></div><h1>本日の Top Pick はなし</h1>'
-            f'<div class="c"><div class="col"><ul><li>該当する記事なし</li></ul></div></div>{_foot(date_str, 2, total)}</section>')
-
-    rows = "".join(
-        f'<tr><td class="n">{k}</td><td class="t">{html.escape(a["title"])}</td>'
-        f'<td class="s">{_link(a["url"], a["source"] or "記事")}</td><td class="l">{html.escape(a["level"])}</td></tr>'
-        for k, a in enumerate(arts, 1))
-    table = (f'<table><tr><th>No.</th><th>記事</th><th>出典</th><th>インパクト</th></tr>{rows}</table>'
-             if arts else '<div class="col"><ul><li>該当する記事なし</li></ul></div>')
-    slides.append(
-        f'<section class="slide"><div class="top"><span class="badge">SOURCES</span></div>'
-        f'<h1>本日の Top Pick は {len(arts)} 件、出典は以下のとおり</h1>'
-        f'<div class="c">{table}</div>{_foot(date_str, total, total)}</section>')
-
+        slides.append(f'<section class="slide"><div class="top"></div><h1>本日の Top Pick はなし</h1>'
+                      f'<div class="c"><div class="col"><ul><li>該当する記事なし</li></ul></div></div>{_foot(date_str, 2, total)}</section>')
+    slides += _summary_slides(arts, media, total - n_sum + 1, total, date_str)
     nl = "\n"
     return f"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -206,6 +389,21 @@ def render_html(nc: NotionClient, date_str: str, blocks: list[dict]) -> str:
 <script>{_DECK_JS}</script>
 </body></html>
 """
+
+
+def render_html(nc: NotionClient, date_str: str, blocks: list[dict]) -> str:
+    arts = [_parse_article(nc, tg) for tg in top_pick_toggles(blocks)]
+    try:  # 画像URLの取得のみ（HTTP GET。LLM 呼び出しなし）。失敗は orb フォールバック
+        media = fetch_media(arts)
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger("newspick").warning("画像取得で例外（画像なしで継続）: %s", e)
+        media = [None] * len(arts)
+    if os.environ.get("VISUAL_SPECS") == "1":  # 任意: Gemini 図解スペックの見出しを採用（既定OFF・追加API呼び出しあり）
+        from newspick_visual import generate_specs
+        for a, sp in zip(arts, generate_specs(arts)):
+            if sp:
+                a["headline"] = sp["headline"]
+    return render_deck(date_str, arts, media)
 
 
 def _para(rich: list[dict]) -> dict:
