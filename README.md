@@ -28,3 +28,11 @@ cp .env.example .env
 
 python scripts/newspick.py --now
 ```
+
+## 運用メモ
+
+- **検証・再試行**: ページ作成後に Notion を再取得して検証（ブロック数・Top Pick 見出し/トグル）。不合格は最大3回再試行し、最終失敗で `exit 1` → Actions ジョブ失敗（GitHub の失敗通知メール）。結果は `newspick_status.json`（artifact `newspick-status`）に保存。
+- **Top Pick HTML**: `docs/newspick/YYYY-MM-DD.html` と `docs/index.html` を生成し、bot が自動コミット。Notion の「📊 本日のトレンド」直下（無い日はサマリー直下）に「📄 Top Pick HTML版」リンクを挿入。
+- **GitHub Pages 設定**: Settings > Pages > Source = "Deploy from a branch" / Branch = `main` / Folder = `/docs`。※公開リポジトリだと HTML が誰でも閲覧可能。
+- **HTML_BASE_URL**: リンクのベース URL。既定 `https://sitonoy.github.io/Newspicks`。変更時は Settings > Secrets and variables > Actions > Variables に `HTML_BASE_URL` を登録。
+- **keepalive**: 毎回 `gh workflow enable` を実行し、60日無活動による schedule 自動無効化を防止。さらに最終コミットが30日以上前なら空コミットを push。Actions が無効化された場合は Actions タブから手動で Enable。

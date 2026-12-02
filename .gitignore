@@ -2,3 +2,4 @@
 *.log
 *.pid
 __pycache__/
+newspick_status.json

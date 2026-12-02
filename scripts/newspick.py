@@ -21,6 +21,10 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+sys.path.insert(0, str(Path(__file__).parent))
+from newspick_verify import NotionClient, verify_page
+from newspick_html import publish_top_pick_html, build_index
+
 # ── パス ──────────────────────────────────────────────────────────
 SCRIPT_DIR = Path(__file__).parent
 ENV_FILE   = Path.home() / ".config" / "newspick" / ".env"
@@ -475,31 +479,116 @@ def add_blocks_raw(page_id: str, articles: list[dict]) -> None:
     _send_blocks(page_id, blocks)
 
 # ── ジョブ ────────────────────────────────────────────────────────
-def _execute_job() -> None:
-    log.info("━━━ Newspick ジョブ 開始 ━━━")
+MAX_ATTEMPTS  = 3
+RETRY_WAIT_SEC = int(os.environ.get("RETRY_WAIT_SEC", "60"))
+REPO_ROOT     = SCRIPT_DIR.parent
+DOCS_DIR      = REPO_ROOT / "docs" / "newspick"
+STATUS_FILE   = Path(os.environ.get("STATUS_FILE", str(REPO_ROOT / "newspick_status.json")))
+HTML_BASE_URL = os.environ.get("HTML_BASE_URL", "https://sitonoy.github.io/Newspicks").strip()
+
+def _write_status(status: dict) -> None:
+    status["finished_at"] = datetime.datetime.now(_JST).isoformat(timespec="seconds")
     try:
-        log.info("Step 1: ニュース収集（本日分）")
-        articles = collect_articles()
-        if not articles:
-            log.error("記事を1件も収集できませんでした → 中断")
-            return
+        STATUS_FILE.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError as e:
+        log.warning(f"status JSON 書き込み失敗: {e}")
 
-        log.info("Step 2: AI 分析（和訳・要約・分類）")
-        analysis = analyze_with_ai(articles)
+def _find_today_pages(nc: NotionClient, title: str) -> list[str]:
+    res = nc.request("POST", f"databases/{NOTION_DATABASE_ID}/query", {
+        "filter": {"property": "名前", "title": {"equals": title}},
+        "sorts": [{"timestamp": "created_time", "direction": "descending"}],
+        "page_size": 20,
+    })
+    return [p["id"] for p in res.get("results", []) if not p.get("archived")]
 
-        log.info("Step 3: Notion ページ作成")
-        page_id = _create_page()
+def _execute_job() -> bool:
+    """成功なら True。検証不合格・例外で最終失敗なら False"""
+    log.info("━━━ Newspick ジョブ 開始 ━━━")
+    today    = datetime.datetime.now(_JST).date()
+    date_str = today.isoformat()
+    title    = f"{today.strftime('%Y年%m月%d日')} AI ニュース"
+    status   = {"date": date_str, "result": "failure", "attempts": 0, "reason": "unknown",
+                "page_id": None, "html": ""}
+    nc = NotionClient(NOTION_API_KEY, NOTION_VERSION)
+    try:
+        # 冪等化: 同日ページが既にあれば検証。合格なら再利用、不合格はアーカイブ
+        page_id = None
+        for pid in _find_today_pages(nc, title):
+            ok, why, _ = verify_page(nc, pid)
+            if ok and page_id is None:
+                page_id = pid
+                log.info(f"同日の検証済みページを再利用: {pid}")
+            else:
+                log.warning(f"同日の不合格/重複ページをアーカイブ: {pid} ({why})")
+                nc.request("PATCH", f"pages/{pid}", {"archived": True})
 
-        log.info("Step 4: Notion ブロック追加")
-        if analysis:
-            add_blocks_analyzed(page_id, analysis)
+        if page_id is None:
+            articles = None
+            analysis = None
+            reason   = "unknown"
+            for n in range(1, MAX_ATTEMPTS + 1):
+                status["attempts"] = n
+                new_id = None
+                try:
+                    if not articles:
+                        log.info("Step 1: ニュース収集（本日分）")
+                        articles = collect_articles()
+                    if not articles:
+                        reason = f"attempt {n}: 記事を1件も収集できませんでした"
+                    else:
+                        if not analysis:
+                            log.info("Step 2: AI 分析（和訳・要約・分類）")
+                            analysis = analyze_with_ai(articles)
+                        log.info("Step 3: Notion ページ作成")
+                        new_id = _create_page()
+                        log.info("Step 4: Notion ブロック追加")
+                        if analysis:
+                            add_blocks_analyzed(new_id, analysis)
+                        else:
+                            log.warning("AI 分析失敗 → 英文のままトグル形式で転記")
+                            add_blocks_raw(new_id, articles)
+                        ok, why, _ = verify_page(nc, new_id)
+                        if ok:
+                            page_id = new_id
+                            break
+                        reason = f"attempt {n}: {why}"
+                except Exception as e:  # noqa: BLE001
+                    log.exception("ジョブ実行中に例外が発生しました")
+                    reason = f"attempt {n}: exception: {e}"
+                log.error(f"検証不合格/失敗 {reason}")
+                if new_id:
+                    try:
+                        nc.request("PATCH", f"pages/{new_id}", {"archived": True})
+                    except Exception:  # noqa: BLE001
+                        pass
+                if n < MAX_ATTEMPTS:
+                    time.sleep(RETRY_WAIT_SEC * n)
+            if page_id is None:
+                status["reason"] = reason
+                _write_status(status)
+                log.error("━━━ Newspick ジョブ 失敗（再試行上限）━━━")
+                return False
+
+        status.update(result="success", reason="ok", page_id=page_id)
+        # HTML 生成 + Notion へリンク挿入（失敗してもジョブは成功扱い）
+        msg = publish_top_pick_html(nc, page_id, DOCS_DIR, date_str, HTML_BASE_URL)
+        status["html"] = msg
+        log.info(msg)
+        if msg.startswith("html error"):
+            log.warning("HTML 生成に失敗（Notion ページ自体は成功）")
         else:
-            log.warning("AI 分析失敗 → 英文のままトグル形式で転記")
-            add_blocks_raw(page_id, articles)
-
-    except Exception:
+            try:
+                build_index(DOCS_DIR)
+            except OSError as e:
+                log.warning(f"index.html 生成失敗: {e}")
+        _write_status(status)
+        log.info("━━━ Newspick ジョブ 完了 ━━━")
+        return True
+    except Exception as e:  # noqa: BLE001
         log.exception("ジョブ実行中に例外が発生しました")
-    log.info("━━━ Newspick ジョブ 完了 ━━━")
+        status["reason"] = f"exception: {e}"
+        _write_status(status)
+        return False
 
 # ── スケジューラー / エントリポイント ──────────────────────────────
 _running = True
@@ -518,9 +607,9 @@ def main() -> None:
 
     if "--now" in sys.argv:
         log.info("=== Newspick 実行（--now） ===")
-        _execute_job()
-        log.info("=== 完了 ===")
-        return
+        ok = _execute_job()
+        log.info("=== 完了 ===" if ok else "=== 失敗 ===")
+        sys.exit(0 if ok else 1)
 
     log.info("=" * 55)
     log.info("  Newspick デーモン 起動")

@@ -5,10 +5,14 @@ on:
     - cron: '30 23 * * *'  # 毎日 08:30 JST (= 23:30 UTC)
   workflow_dispatch:         # Actions タブから手動実行可能
 
+permissions:
+  contents: write   # docs/ の bot コミット用
+  actions: write    # keepalive（ワークフロー再有効化）用
+
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: リポジトリをチェックアウト
@@ -24,7 +28,42 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          HTML_BASE_URL: ${{ vars.HTML_BASE_URL || 'https://sitonoy.github.io/Newspicks' }}
+        # 検証・再試行(最大3回)に最終失敗すると exit 1 → ジョブ失敗 → GitHub の失敗通知メール
         run: python scripts/newspick.py --now
+
+      - name: docs/ をコミット・push（bot）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "docs に変更なし"
+          else
+            git commit -m "docs: Top Pick HTML $(TZ=Asia/Tokyo date +%F)"
+          fi
+          # 保険: 最終コミットから30日以上経過していたら空コミット（60日無活動の自動無効化対策）
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $((30*86400)) ]; then
+            git commit --allow-empty -m "chore: keepalive empty commit"
+          fi
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: ステータス JSON を保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newspick-status
+          path: newspick_status.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: keepalive（ワークフロー再有効化）
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable newspick.yml --repo "${{ github.repository }}" || echo "::warning::keepalive 失敗（gh workflow enable）"
 
   x_draft:
     needs: collect
