@@ -2,7 +2,7 @@ name: Newspick Daily
 
 on:
   schedule:
-    - cron: '30 23 * * *'  # 毎日 08:30 JST (= 23:30 UTC)
+    - cron: '0 22 * * *'  # 毎日 07:00 JST (= 22:00 UTC)
   workflow_dispatch:         # Actions タブから手動実行可能
 
 permissions:

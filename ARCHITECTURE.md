@@ -6,7 +6,7 @@ Newspicks の構成説明（ブラックボックス解消用）。`docs/` は G
 
 | パス | 役割 | いつ動くか |
 |---|---|---|
-| `.github/workflows/newspick.yml` | 本体。ニュース収集→Notion転記→HTML生成→X下書き | 毎日 08:30 JST（cron）/ 手動 |
+| `.github/workflows/newspick.yml` | 本体。ニュース収集→Notion転記→HTML生成→X下書き | 毎日 07:00 JST（cron）/ 手動 |
 | `.github/workflows/newspick-heal.yml` | 失敗時の自動対応、成功時の Issue 自動クローズ | Newspick Daily 完了のたび |
 | `scripts/newspick.py` | 収集・AI分析・Notion転記・検証・status JSON出力 | newspick.yml の collect ジョブ |
 | `scripts/newspick_verify.py` | Notion ページの検証・再試行（最大3回） | newspick.py から呼出 |
@@ -21,7 +21,7 @@ Newspicks の構成説明（ブラックボックス解消用）。`docs/` は G
 ## 1日の流れ
 
 ```
-08:30 JST  Newspick Daily 起動
+07:00 JST  Newspick Daily 起動
   collect:  収集(RSS/arXiv) -> Gemini分析 -> Notionページ作成 -> 検証(最大3回)
             -> HTML生成 -> docs/ を bot が commit&push -> status JSON を artifact 保存
   x_draft:  (collect成功後) X下書きを Notion に追記

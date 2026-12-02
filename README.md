@@ -1,6 +1,6 @@
 # Newspicks
 
-毎日 08:30 JST に AI 関連ニュースを自動収集し、Notion に転記するツール。
+毎日 07:00 JST に AI 関連ニュースを自動収集し、Notion に転記するツール。
 GitHub Actions で動作するため、PC の電源状態に依存しません。
 
 ## セットアップ
