@@ -2,9 +2,10 @@
 """
 X 投稿下書き生成スクリプト
 ────────────────────────────────────
-本日の Notion AI ニュースページを取得し、
-GitHub Models API でX投稿文を生成して
-Notion ページ末尾に下書きとして追記する。
+本日の Notion AI ニュースページから「過去数日に出ていない最もホットな記事」を1件選び、
+Gemini でコンサルのリード文調の X 投稿文を作って Notion ページ末尾に下書きを置く。
+冪等: 新しい下書きを追記して読み戻し検査に合格してから、既存の下書きセクションを除去する。
+NG は理由をモデルに渡して再生成（最大3回）。最終NGは非ゼロ終了。
 
 起動: python scripts/x_draft_generator.py
 ────────────────────────────────────
@@ -14,16 +15,23 @@ import datetime
 import json
 import logging
 import os
+import re
 import sys
 import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 # ── パス ──────────────────────────────────────────────────────────
 SCRIPT_DIR = Path(__file__).parent
 ENV_FILE   = Path.home() / ".config" / "newspick" / ".env"
 LOG_FILE   = SCRIPT_DIR / "x_draft.log"
+
+sys.path.insert(0, str(SCRIPT_DIR))
+import newspick_checks as checks
+from newspick_html import _parse_article
+from newspick_images import resolve_url
+from newspick_verify import NotionClient, plain
 
 # ── .env 読み込み ─────────────────────────────────────────────────
 def _load_env(path: Path) -> None:
@@ -49,6 +57,13 @@ _GEMINI_BASE       = "https://generativelanguage.googleapis.com/v1beta/models"
 
 _JST = datetime.timezone(datetime.timedelta(hours=9))
 
+HEADING        = "📝 X投稿下書き"
+REF_HEADING    = "参考資料"
+MAX_ATTEMPTS   = 3
+PAST_DAYS      = 3    # 既出判定でさかのぼる日数
+CANDIDATES     = 5    # モデルに渡す候補数
+STATUS_FILE    = Path(os.environ.get("X_DRAFT_STATUS_FILE", str(SCRIPT_DIR.parent / "x_draft_status.json")))
+
 # ── ロギング ──────────────────────────────────────────────────────
 logging.basicConfig(
     level=logging.INFO,
@@ -61,207 +76,155 @@ logging.basicConfig(
 )
 log = logging.getLogger("x_draft")
 
-# ── Notion API ────────────────────────────────────────────────────
-def _notion(method: str, endpoint: str, body: dict | None = None) -> dict:
-    url  = f"https://api.notion.com/v1/{endpoint}"
-    data = json.dumps(body).encode() if body else None
-    req  = Request(url, data=data, method=method, headers={
-        "Authorization":  f"Bearer {NOTION_API_KEY}",
-        "Content-Type":   "application/json",
-        "Notion-Version": NOTION_VERSION,
-    })
-    for attempt in range(3):
-        try:
-            with urlopen(req, timeout=30) as r:
-                return json.loads(r.read())
-        except URLError as e:
-            if attempt < 2:
-                log.warning(f"Notion API リトライ {attempt+1}/3: {e}")
-                time.sleep(1)
-            else:
-                raise
+# ── Notion 読み取り ───────────────────────────────────────────────
+def _page_title(date: datetime.date) -> str:
+    return f"{date.strftime('%Y年%m月%d日')} AI ニュース"
 
-def _find_today_page() -> str | None:
-    """本日の AI ニュースページIDを返す"""
-    today    = datetime.datetime.now(_JST).date()
-    today_jp = today.strftime("%Y年%m月%d日")
-    title    = f"{today_jp} AI ニュース"
 
-    result = _notion("POST", f"databases/{NOTION_DATABASE_ID}/query", {
-        "filter": {
-            "property": "名前",
-            "title": {"equals": title}
-        },
+def _find_page(nc: NotionClient, date: datetime.date) -> str | None:
+    res = nc.request("POST", f"databases/{NOTION_DATABASE_ID}/query", {
+        "filter": {"property": "名前", "title": {"equals": _page_title(date)}},
         "sorts": [{"timestamp": "created_time", "direction": "descending"}],
         "page_size": 1,
     })
-    pages = result.get("results", [])
-    if not pages:
-        log.error(f"本日のページが見つかりません: {title}")
-        return None
-    page_id = pages[0]["id"]
-    log.info(f"Notion ページ発見: {page_id}")
-    return page_id
+    pages = res.get("results", [])
+    return pages[0]["id"] if pages else None
 
-def _get_page_content(page_id: str) -> tuple[str, list[dict]]:
-    """ページのテキストと記事URLリスト（title, url）を返す"""
-    blocks = _notion("GET", f"blocks/{page_id}/children?page_size=100")
 
-    parts = []
-    urls: list[dict] = []
+def _page_articles(nc: NotionClient, blocks: list[dict]) -> list[dict]:
+    """ページ内の全記事トグル（High / Medium / Low）を項目別に読む"""
+    out = []
+    for b in blocks:
+        if b.get("type") != "toggle":
+            continue
+        time.sleep(0.35)  # Notion rate limit (3 req/s)
+        a = _parse_article(nc, b)
+        if not a["level"]:
+            head = plain(b)
+            a["level"] = "High" if head.startswith("🔴") else "Medium" if head.startswith("🟡") else "Low"
+        if a["url"]:
+            out.append(a)
+    return out
 
-    for block in blocks.get("results", []):
-        btype = block.get("type", "")
-        if btype in ("paragraph", "heading_1", "heading_2", "heading_3",
-                     "bulleted_list_item", "numbered_list_item", "callout"):
-            rich_text = block.get(btype, {}).get("rich_text", [])
-            text = "".join(t["plain_text"] for t in rich_text)
-            if text.strip():
-                parts.append(text.strip())
-        elif btype == "toggle":
-            rich_text = block.get("toggle", {}).get("rich_text", [])
-            title = "".join(t["plain_text"] for t in rich_text).strip()
-            if title:
-                parts.append(title)
-            # トグルの子ブロックからURLを抽出
-            block_id = block["id"]
-            time.sleep(0.35)  # Notion rate limit (3 req/s)
-            children = _notion("GET", f"blocks/{block_id}/children?page_size=20")
-            for child in children.get("results", []):
-                if child.get("type") != "paragraph":
-                    continue
-                for rt in child.get("paragraph", {}).get("rich_text", []):
-                    link = rt.get("text", {}).get("link") or {}
-                    url = link.get("url", "")
-                    if url and url.startswith("http"):
-                        label = rt.get("text", {}).get("content", url)
-                        if not any(u["url"] == url for u in urls):
-                            urls.append({"title": title, "url": url, "label": label})
 
-    log.info(f"テキスト: {len(parts)} ブロック / URL: {len(urls)} 件")
-    return "\n".join(parts), urls
+def _past_articles(nc: NotionClient, today: datetime.date) -> list[dict]:
+    past: list[dict] = []
+    for d in range(1, PAST_DAYS + 1):
+        try:
+            pid = _find_page(nc, today - datetime.timedelta(days=d))
+            if pid:
+                past += _page_articles(nc, nc.children(pid))
+        except Exception as e:  # noqa: BLE001  既出照合の欠落は致命ではない
+            log.warning(f"過去ページの取得失敗（{d}日前）: {e}")
+    log.info(f"既出照合: 過去{PAST_DAYS}日の記事 {len(past)} 件")
+    return past
 
-# ── GitHub Models API ──────────────────────────────────────────────
+
+# ── 題材の選定（LLM 不使用） ──────────────────────────────────────
+_UNSETTLED = re.compile(r"検討|方針|可能性|観測|見通し|協議|模索|草案|噂|との報道|か$|か。")
+
+
+def _norm_url(url: str) -> str:
+    p = urlsplit(resolve_url(url))
+    return (p.netloc.lower().removeprefix("www.") + p.path).rstrip("/")
+
+
+def _grams(title: str) -> set[str]:
+    t = re.sub(r"\s+[-－–|｜]\s+[^-－–|｜]{2,24}$", "", title)  # 末尾の媒体名
+    t = re.sub(r"[\W_]+", "", t.lower())
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+
+
+def _similarity(a: str, b: str) -> float:
+    x, y = _grams(a), _grams(b)
+    return len(x & y) / len(x | y) if x and y else 0.0
+
+
+def select_candidates(today: list[dict], past: list[dict]) -> list[dict]:
+    """既出（URL一致・見出し類似）と未確定の話題を除き、当日の報道媒体数と High を加味して上位を返す"""
+    past_urls = {_norm_url(a["url"]) for a in past}
+
+    def seen(a):
+        return _norm_url(a["url"]) in past_urls or any(_similarity(a["title"], p["title"]) >= 0.4 for p in past)
+
+    def score(a):
+        sources = {b["source"] for b in today if b is not a and _similarity(a["title"], b["title"]) >= 0.3}
+        sources.discard(a["source"])
+        return {"High": 3, "Medium": 1}.get(a["level"], 0) + 2 * len(sources)
+
+    fresh = [a for a in today if not seen(a)]
+    if not fresh:
+        log.warning("当日初出の記事が無いため、既出を含めて選定")
+        fresh = today
+    settled = [a for a in fresh if not _UNSETTLED.search(a["title"])] or fresh
+    picked: list[dict] = []
+    for a in sorted(settled, key=score, reverse=True):  # 同一話題は1件にまとめる
+        if all(_similarity(a["title"], b["title"]) < 0.4 for b in picked):
+            picked.append(a)
+    log.info(f"題材候補: 当日{len(today)}件 → 初出{len(fresh)}件 → 確定情報{len(settled)}件")
+    return picked[:CANDIDATES]
+
+
+# ── 生成 ──────────────────────────────────────────────────────────
 _DRAFT_PROMPT = """\
-あなたは製造業・AIスタートアップ・戦略コンサルティングのキャリアを経た、
-AI活用の実務家として個人アカウントで発信しています。
+あなたは戦略コンサルタントです。下の候補記事から1件を選び、コンサルレポートのリード文の文体で X 投稿文を1つ書きます。
 
-以下の記事リストと本文を読み、Xへの投稿文を1つ作成してください。
+## 記事の選び方
+- 候補は「当日初出・話題性」の順。原則として番号の小さいものを選ぶ。
+- 次に当たる記事は飛ばす: 「過去数日の話題」と同じ出来事 / 規制や計画の詳細が未確定・「検討中」の段階。
 
-【記事リスト（番号・タイトル・URL）】
-{articles_list}
+## 構成（2〜3文、「。」で区切る）
+1. 対象記事の出来事を簡潔に説明する
+2. それが日本（日本企業・国内市場）に及ぼす影響を、どの業界・機能に何が起きるかまで端的に書く
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-STEP 1: 記事を選ぶ（投稿文を書く前に確認）
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-以下をすべて満たす記事を1つ選ぶ。満たす記事がなければ複数を組み合わせる。
+## 文体
+- 常体。最後の文は「〜と考えられる」「〜と推察される」「〜とみられる」「〜と見込まれる」のいずれかで終える
+- 使用禁止: 「です」「ます」「でしょう」「じゃないかな」「だな」「かもね」「注目される」「重要となる」「求められている」「加速」「再構築」「変革」「……」「…」
+- 絵文字は使わない
+- 全体で140字以内（ハッシュタグ込み）。目標は100〜130字。ハッシュタグは0〜2個
+- 記事に書かれていない数値・固有名詞を作らない
 
-選んでよい記事:
-- 新しい製品・サービス・機能が「実際にリリース・発表」された記事
-- 企業の戦略・提携・買収など事実が確定した記事
+## 形式例（A社・B機能などは形式を示す仮置き。内容は真似せず、仮置き語を出力しない）
+良い例: 「A社がB機能の提供を開始した。国内のC業界では、D業務の外注を前提とした料金体系が見直しを迫られると考えられる。」
+悪い例: 「A社の新機能が注目されるね。日本でも変革が加速するんじゃないかな😊🚀 #AI #DX #生成AI」（口語、抽象語、絵文字、影響の中身が無い）
 
-選んではいけない記事:
-- 規制・政策の内容がまだ確定していない・詳細不明な記事（「〜を検討」「〜の方針」「〜の可能性」）
-- 「〜かもしれない」「〜が予想される」など推測の記事
+## 過去数日の話題（同じ出来事は選ばない）
+{past}
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-STEP 2: 投稿文を書く前に4つの問いに答える（内部思考・出力しない）
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-選んだ記事について、以下の4問に順番に答えること。
-答えられない問がある場合はSTEP 1に戻り別の記事を選ぶ。
+## 候補記事
+{candidates}
 
-Q1【何の仕組みが変わるか】
-  「情報流通が変わる」「市場が変わる」のような抽象ではなく、
-  具体的なビジネスモデルの要素（例: 広告のCPM単価、SaaSの価格設定、
-  ライセンス収益、人件費構造）を特定する。
-
-Q2【なぜ変わるのか（メカニズム）】
-  「AIが普及するから」では不可。
-  「○○が△△することで、従来□□で成立していた✕✕の前提が崩れるから」
-  のように、変化のメカニズムを一文で説明できるか確認する。
-  説明できなければ別の記事を選ぶ。
-
-Q3【日本企業・日本人ビジネスパーソンへの波及経路】
-  「メディア業界全般」ではなく、例えば
-  「日本のオンラインメディアの広告営業」「米国市場でAIサービスを展開している日本のSaaS企業」
-  のように、具体的な職種・企業タイプ・市場を特定する。
-  日本に波及する経路（競合・サプライチェーン・規制の連鎖・コスト転嫁など）を明示できるか確認する。
-  できなければ別の記事を選ぶ。
-
-Q4【明日からの具体的アクション】
-  Q3で特定した人が「明日から何を変えるべきか/何を議論すべきか」を1つ挙げる。
-  「コンテンツ戦略を見直す」ではなく、
-  「AIが生成した見出しに対してどの指標（PV/滞在時間/購読転換率）で対抗するかを決める」
-  のように具体的なアクションを特定する。
-  特定できなければ別の記事を選ぶ。
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-STEP 3: 投稿文を書く
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-STEP 2のQ1〜Q4の答えを使って、以下のイメージで口語の投稿文を書く。
-
-文体ルール:
-- 個人SNSで呟く感覚の口語体
-- 「〜です」「〜ます」「〜でしょう」「〜べきです」は絶対に使わない
-- 文末は「〜だな」「〜じゃないかな」「〜必要があるんじゃないかな」のどれかで締める
-- 複数記事を使う場合は「○○が〜したことで」「また、△△では〜」のように出典を切り分ける
-
-書き言葉NG・話し言葉OK（単語レベル）:
-- 「影響を及ぼす」→「直撃する」「モロに影響が出る」「打撃になる」
-- 「揺らぐ」→「通じなくなる」「崩れる」「使えなくなる」
-- 「再考する」→「見直す」「考え直す」
-- 「検討すべき」→「考えておく必要がある」「議論しておきたい」
-- 「変革をもたらす」→「大きく変える」「ガラッと変わる」
-- 「構築が求められる」→「作り直す必要がある」「ゼロから考える必要がある」
-
-OK例:
-「GoogleがAIで見出し生成を本格展開したけど、これって日本のメディアにも直撃する。なぜかというとGoogleが要約を出すだけで記事のクリック自体が不要になるから。広告依存モデルの単価設計とSEO戦略を同時に見直す必要があるんじゃないかな」
-
-NG例（書き直し対象）:
-「〜変わります。なぜなら〜からです。〜すべきでしょう。」
-「各州で規制が異なるのでコストが増す」（なぜコストが増すのか説明なし）
-「製造業にも影響」（なぜ製造業なのか説明なし）
-「日本企業も対応が必要」（何をどうする必要があるのか不明）
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-STEP 4: 自己レビュー（1つでも×なら書き直し）
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-□ 文体: 「〜ます」「〜です」「〜でしょう」が一切ないか
-□ Q2のメカニズム: 「なぜかというと〜だから」が文中に存在するか
-□ Q3の日本波及: 日本企業・日本人ビジネスパーソンへの具体的な影響が書かれているか
-□ Q4のアクション: 読んだ人が「自分は何をすればいいか」を特定できるか（「戦略を見直す」は不可）
-□ 論理の連鎖: Q1→Q2→Q3→Q4が読んでいて自然につながるか
-
-【出力形式（JSONのみ・前置き不要）】
-{{
-  "draft": "投稿文（140文字以内、末尾にハッシュタグ2〜3個）",
-  "referenced_ids": [実際に言及した記事の番号をリストで。例: [1, 3]]
-}}
-
-【記事本文】
-{content}
+## 出力（JSONのみ）
+{"article_id": 選んだ記事の番号, "post": "投稿文"}
 """
 
-def generate_x_draft(content: str, urls: list[dict]) -> tuple[str, list[dict]]:
-    """投稿文と実際に参照した記事リストを返す"""
-    # 番号付き記事リストを生成
-    articles_list = "\n".join(
-        f"[{i+1}] {u.get('label') or u.get('title', '')} {u['url']}"
-        for i, u in enumerate(urls)
-    )
+
+def _build_prompt(candidates: list[dict], past: list[dict], feedback: str = "") -> str:
+    items = [{"id": i, "title": a["title"], "source": a["source"], "impact": a["level"],
+              "summary": a["summary"], "impact_reason": a["impact"],
+              **{k: a[k] for k in checks.EXTRA_FIELDS if a.get(k)}}
+             for i, a in enumerate(candidates, 1)]
+    past_titles = [a["title"] for a in past if a["level"] == "High"][:30]
     prompt = (_DRAFT_PROMPT
-              .replace("{articles_list}", articles_list or "（記事リストなし）")
-              .replace("{content}", content[:2500]))
+              .replace("{past}", "\n".join(f"- {t}" for t in past_titles) or "（なし）")
+              .replace("{candidates}", json.dumps(items, ensure_ascii=False, indent=1)))
+    if feedback:
+        prompt += f"\n## 直前の案は検査で不合格。次の指摘を必ず解消して書き直すこと\n{feedback}\n"
+    return prompt
+
+
+def generate_x_draft(prompt: str) -> dict:
+    """Gemini を1回呼んで {"article_id", "post"} を返す（通信/JSON エラーのみ再試行）"""
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.7,
+            "temperature": 0.5,
             "maxOutputTokens": 600,
+            "responseMimeType": "application/json",
             "thinkingConfig": {"thinkingLevel": "minimal"},
         },
     }).encode()
-    url = f"{_GEMINI_BASE}/{GEMINI_MODEL}:generateContent"
-    req = Request(url, data=body, method="POST", headers={
+    req = Request(f"{_GEMINI_BASE}/{GEMINI_MODEL}:generateContent", data=body, method="POST", headers={
         "Content-Type": "application/json",
         "x-goog-api-key": GEMINI_API_KEY,
     })
@@ -271,17 +234,10 @@ def generate_x_draft(content: str, urls: list[dict]) -> tuple[str, list[dict]]:
                 resp = json.loads(r.read())
             raw = resp["candidates"][0]["content"]["parts"][0]["text"].strip()
             if "```" in raw:
-                raw = raw.split("```")[1].strip()
-                if raw.startswith("json"):
-                    raw = raw[4:].strip()
+                raw = raw.split("```")[1].strip().removeprefix("json").strip()
             parsed = json.loads(raw)
-            draft = parsed.get("draft", "").strip()
-            referenced_ids = [int(i) - 1 for i in parsed.get("referenced_ids", [])
-                              if str(i).isdigit() and 0 < int(i) <= len(urls)]
-            used_urls = [urls[i] for i in referenced_ids]
-            log.info(f"生成完了 — {len(draft)} 文字 / 参照記事: {len(used_urls)} 件")
-            return draft, used_urls
-        except Exception as e:
+            return {"post": str(parsed.get("post", "")).strip(), "article_id": parsed.get("article_id")}
+        except Exception as e:  # noqa: BLE001
             if attempt < 2:
                 log.warning(f"AI API リトライ {attempt+1}/3: {e}")
                 time.sleep(15)
@@ -289,43 +245,157 @@ def generate_x_draft(content: str, urls: list[dict]) -> tuple[str, list[dict]]:
                 log.error(f"AI API 失敗: {e}")
                 raise
 
+
 # ── Notion への書き戻し ───────────────────────────────────────────
-def _h1(text: str) -> dict:
-    return {"object": "block", "type": "heading_1",
-            "heading_1": {"rich_text": [{"type": "text", "text": {"content": text}}]}}
+def _block(kind: str, text: str, url: str = "") -> dict:
+    rt = {"type": "text", "text": {"content": text[:2000], **({"link": {"url": url}} if url else {})}}
+    return {"object": "block", "type": kind, kind: {"rich_text": [rt]}}
 
-def _h3(text: str) -> dict:
-    return {"object": "block", "type": "heading_3",
-            "heading_3": {"rich_text": [{"type": "text", "text": {"content": text}}]}}
 
-def _para(text: str) -> dict:
-    return {"object": "block", "type": "paragraph",
-            "paragraph": {"rich_text": [{"type": "text", "text": {"content": text}}]}}
+def _draft_blocks(post: str, article: dict) -> list[dict]:
+    divider = {"object": "block", "type": "divider", "divider": {}}
+    return [divider, _block("heading_1", HEADING), _block("paragraph", post),
+            divider, _block("heading_3", REF_HEADING),
+            _block("paragraph", article["title"], article["url"])]
 
-def _para_link(label: str, url: str) -> dict:
-    return {"object": "block", "type": "paragraph",
-            "paragraph": {"rich_text": [{"type": "text", "text": {"content": label, "link": {"url": url}}}]}}
 
-def _divider() -> dict:
-    return {"object": "block", "type": "divider", "divider": {}}
+def _links(block: dict) -> list[str]:
+    rich = block.get(block.get("type", ""), {}).get("rich_text", [])
+    return [u for t in rich if (u := t.get("href") or (t.get("text", {}).get("link") or {}).get("url"))]
 
-def _append_draft_to_page(page_id: str, post: str, urls: list[dict]) -> None:
-    blocks: list[dict] = [
-        _divider(),
-        _h1("📝 X投稿下書き"),
-        _para(post),
+
+def find_sections(blocks: list[dict]) -> list[list[dict]]:
+    """このスクリプトが生成した下書きセクションだけを切り出す。
+
+    形: [divider] / 見出し / 本文段落 / [divider / 参考資料 / リンク段落…]。
+    この形に合わないブロック（Top Pick の HTML リンク・embed・他の本文）は含めない。
+    """
+    def at(i, kind):
+        return 0 <= i < len(blocks) and blocks[i]["type"] == kind
+
+    sections, used = [], set()
+    for i, b in enumerate(blocks):
+        if not (b["type"] == "heading_1" and plain(b).strip() == HEADING):
+            continue
+        idx = [i - 1] if at(i - 1, "divider") and i - 1 not in used else []
+        idx.append(i)
+        j = i + 1
+        if at(j, "paragraph") and not checks.is_html_link(blocks[j]):
+            idx.append(j)
+            j += 1
+        if at(j, "divider") and at(j + 1, "heading_3") and plain(blocks[j + 1]).strip() == REF_HEADING:
+            idx += [j, j + 1]
+            j += 2
+            while at(j, "paragraph") and _links(blocks[j]) and not checks.is_html_link(blocks[j]):
+                idx.append(j)
+                j += 1
+        used.update(idx)
+        sections.append([blocks[k] for k in idx])
+    return sections
+
+
+def check_section(section: list[dict], url: str) -> list:
+    kinds = [b["type"] for b in section if b["type"] != "divider"]
+    post = next((plain(b) for b in section if b["type"] == "paragraph" and not _links(b)), "")
+    links = [u for b in section if b["type"] == "paragraph" for u in _links(b)]
+    return checks.check_post(post) + [
+        ("参考資料リンクあり", "heading_3" in kinds and links == [url], f"リンク {len(links)} 件"),
     ]
 
-    if urls:
-        blocks.append(_divider())
-        blocks.append(_h3("参考資料"))
-        for u in urls[:10]:
-            blocks.append(_para_link(u.get("label", u.get("title", u["url"])), u["url"]))
 
-    _notion("PATCH", f"blocks/{page_id}/children", {"children": blocks})
-    log.info("Notion ページに X下書きセクションを追記しました")
+def _delete(nc: NotionClient, section: list[dict]) -> None:
+    for b in reversed(section):  # 末尾から消す（途中失敗でも残りはセクションとして再検出できる）
+        nc.request("DELETE", f"blocks/{b['id']}")
+
+
+def _remove_others(nc: NotionClient, page_id: str, keep: set[str]) -> list[list[dict]]:
+    """keep 以外の下書きセクションを除去し、残ったセクション一覧を読み戻して返す（最大3回）"""
+    for n in range(1, MAX_ATTEMPTS + 1):
+        try:
+            old = [s for s in find_sections(nc.children(page_id)) if not keep & {b["id"] for b in s}]
+            if not old:
+                break
+            log.info(f"旧下書きセクションを除去: {len(old)} 件")
+            for s in old:
+                _delete(nc, s)
+        except Exception as e:  # noqa: BLE001
+            log.warning(f"旧下書きの除去に失敗 {n}/{MAX_ATTEMPTS}: {e}")
+            time.sleep(2 * n)
+    return find_sections(nc.children(page_id))
+
+
+def create_draft(nc: NotionClient, page_id: str, candidates: list[dict], past: list[dict]) -> tuple[bool, list, int]:
+    """生成 → 事前検査 → 追記 → 読み戻し検査 → 旧除去。戻り値 (成功, 検査結果, 試行回数)"""
+    feedback, result = "", []
+    for n in range(1, MAX_ATTEMPTS + 1):
+        out = generate_x_draft(_build_prompt(candidates, past, feedback))
+        post = out["post"]
+        log.info(f"投稿文（{n}回目, {len(post)}字）:\n{post}")
+        try:
+            idx = int(out["article_id"]) - 1
+        except (TypeError, ValueError):
+            idx = -1
+        result = checks.check_post(post)
+        if not 0 <= idx < len(candidates):
+            result.append(("題材の番号", False, f"候補にない article_id: {out['article_id']}"))
+        if checks.passed(result):
+            article = candidates[idx]
+            res = nc.request("PATCH", f"blocks/{page_id}/children",
+                             {"children": _draft_blocks(post, article)})
+            new_ids = {b["id"] for b in res.get("results", [])}
+            new = next((s for s in find_sections(nc.children(page_id))
+                        if new_ids & {b["id"] for b in s}), [])
+            result = check_section(new, article["url"])
+            if checks.passed(result):
+                left = _remove_others(nc, page_id, new_ids)
+                result.append(("下書きセクションが1つだけ", len(left) == 1, f"{len(left)} 個"))
+                return checks.passed(result), result, n
+            if new:
+                _delete(nc, new)  # 不合格の新セクションは撤去（旧は残る）
+        feedback = checks.ng_reasons(result) + f"\n直前の案: {post}"
+        log.warning(f"下書き検査NG {n}/{MAX_ATTEMPTS}: {checks.ng_reasons(result)}")
+    return False, result, MAX_ATTEMPTS
+
 
 # ── メイン ────────────────────────────────────────────────────────
+def _write_status(status: dict) -> None:
+    try:
+        STATUS_FILE.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError as e:
+        log.warning(f"status JSON 書き込み失敗: {e}")
+
+
+def run(nc: NotionClient, today: datetime.date) -> bool:
+    status = {"date": today.isoformat(), "result": "failure", "reason": "unknown"}
+    try:
+        page_id = _find_page(nc, today)
+        if not page_id:
+            status["reason"] = f"本日のページが見つかりません: {_page_title(today)}"
+            log.error(status["reason"])
+            return False
+        articles = _page_articles(nc, nc.children(page_id))
+        if not articles:
+            status["reason"] = "本日のページに記事がありません"
+            log.error(status["reason"])
+            return False
+        past = _past_articles(nc, today)
+        ok, result, attempts = create_draft(nc, page_id, select_candidates(articles, past), past)
+        status["attempts"] = attempts
+        status["checks"] = checks.report("X投稿下書き検査", result, log)
+        if ok:
+            status.update(result="success", reason="ok")
+        else:
+            status["reason"] = f"{checks.FINAL_NG_MARK}: {checks.ng_reasons(result)}"
+            log.error(f"{checks.FINAL_NG_MARK} X下書き 検証不合格: {checks.ng_reasons(result)}")
+        return ok
+    except Exception as e:  # noqa: BLE001
+        log.exception("X 下書き生成で例外")
+        status["reason"] = f"exception: {e}"
+        return False
+    finally:
+        _write_status(status)
+
+
 def main() -> None:
     missing = [k for k, v in {
         "GEMINI_API_KEY":     GEMINI_API_KEY,
@@ -337,24 +407,9 @@ def main() -> None:
         sys.exit(1)
 
     log.info("━━━ X 下書き生成 開始 ━━━")
-
-    page_id = _find_today_page()
-    if not page_id:
-        sys.exit(1)
-
-    content, urls = _get_page_content(page_id)
-    if not content:
-        log.error("Notion コンテンツが空です")
-        sys.exit(1)
-    log.info(f"Notion コンテンツ取得: {len(content)} 文字 / URL: {len(urls)} 件")
-
-    post, used_urls = generate_x_draft(content, urls)
-    log.info(f"投稿文:\n{post}")
-    log.info(f"参考資料: {len(used_urls)} 件（全{len(urls)}件中）")
-
-    _append_draft_to_page(page_id, post, used_urls)
-
-    log.info("━━━ X 下書き生成 完了 ━━━")
+    ok = run(NotionClient(NOTION_API_KEY, NOTION_VERSION), datetime.datetime.now(_JST).date())
+    log.info("━━━ X 下書き生成 完了 ━━━" if ok else "━━━ X 下書き生成 失敗 ━━━")
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

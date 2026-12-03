@@ -3,3 +3,4 @@
 *.pid
 __pycache__/
 newspick_status.json
+x_draft_status.json

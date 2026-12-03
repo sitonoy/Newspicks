@@ -33,6 +33,7 @@ jobs:
         run: python scripts/newspick.py --now
 
       - name: docs/ をコミット・push（bot）
+        if: ${{ !cancelled() }}  # 検査の最終NGでも生成済み HTML は公開する
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -67,8 +68,9 @@ jobs:
 
   x_draft:
     needs: collect
+    if: ${{ !cancelled() }}  # collect が検査NGでもページがあれば下書きは作る
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: リポジトリをチェックアウト
@@ -85,3 +87,12 @@ jobs:
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
         run: python scripts/x_draft_generator.py
+
+      - name: ステータス JSON を保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-draft-status
+          path: x_draft_status.json
+          if-no-files-found: warn
+          retention-days: 30

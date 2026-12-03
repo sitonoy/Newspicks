@@ -24,6 +24,7 @@ from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).parent))
 from newspick_verify import NotionClient, verify_page
 from newspick_html import publish_top_pick_html, build_index
+import newspick_checks as checks
 
 # ── パス ──────────────────────────────────────────────────────────
 SCRIPT_DIR = Path(__file__).parent
@@ -272,7 +273,14 @@ _ANALYSIS_PROMPT = """\
       "business_use": "この技術・動向が実際のビジネスでどう使えるかの具体的仮説。「何の業務・プロセスに」「どのように組み込むと」「どんな効果が期待できるか」を1〜2文で断言する。表面的な「活用できる」は不可。業界・職種・規模感を想定して具体的に書く（例: 大手製造業の品質管理部門がXXXに適用するとYYYが削減できる、など）。該当なければ空文字。",
       "category": "LLM・基盤モデル | 画像・マルチモーダル | エージェント・自動化 | 規制・政策・倫理 | 研究・論文 | ビジネス・投資",
       "impact": "High | Medium | Low",
-      "impact_reason": "誰に（どの業界・職種・企業規模の人が）、何のインパクトを受けるかを具体的に1文で書く。「業界に影響」のような抽象表現は不可。例: 「LLM APIを使うSaaS企業のコスト構造が変わり、競合優位の源泉がモデル選定から応用設計にシフトする」"
+      "impact_reason": "誰に（どの業界・職種・企業規模の人が）、何のインパクトを受けるかを具体的に1文で書く。「業界に影響」のような抽象表現は不可。例: 「LLM APIを使うSaaS企業のコスト構造が変わり、競合優位の源泉がモデル選定から応用設計にシフトする」",
+      "factors": "impact が High の記事のみ。この出来事が起きた要因・背景（2文以内・120字以内）",
+      "business_impact": {{
+        "affected": "High のみ。影響を受ける業界・機能（80字以内）",
+        "mechanism": "High のみ。何がどう変わることで影響が生じるか（100字以内）",
+        "japan": "High のみ。日本企業への影響（100字以内）",
+        "horizon": "High のみ。時間軸（短期・中期・長期のいずれかと理由、60字以内）"
+      }}
     }}
   ],
   "trend_summary": {{
@@ -288,20 +296,30 @@ _ANALYSIS_PROMPT = """\
 - High: 業界全体の競争構造・コスト・規制に直接影響する重大ニュース
 - Medium: 特定セクターや職種において戦略・業務の見直しが必要になる動向
 - Low: 技術トレンドの把握・将来予測に有用な情報
+
+## factors / business_impact のルール
+- impact が High の記事では全項目を必ず埋める。Medium / Low の記事ではこの2キー自体を出力しない。
+- 入力記事（title / description）に無い事実・数値・固有名詞・日付を作らない。
+- factors は記事に書かれた内容だけを使う。背景の記載が無ければ「記事に記載なし」と書く。
+- affected / mechanism / japan / horizon で記事から推し量る内容は「〜と推察される」と推定であることを明示する。判断できなければ「記事からは判断できない」と書く。
 """
 
-def analyze_with_ai(articles: list[dict]) -> dict | None:
+def analyze_with_ai(articles: list[dict], feedback: str = "") -> dict | None:
+    """feedback: 直前の出力が検査NGだった理由（再生成時のみ）"""
     if not GEMINI_API_KEY:
         log.warning("GEMINI_API_KEY 未設定 → AI 分析をスキップ")
         return None
     prompt = _ANALYSIS_PROMPT.format(
         articles_json=json.dumps(articles, ensure_ascii=False, indent=2)
     )
+    if feedback:
+        prompt += f"\n## 直前の出力は検査で不合格。次の指摘を必ず解消すること\n{feedback}\n"
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "temperature": 0.2,
-            "maxOutputTokens": 32768,
+            "maxOutputTokens": 65536,  # High の factors/business_impact 分を含めて切れない上限
+            "responseMimeType": "application/json",
             "thinkingConfig": {"thinkingLevel": "minimal"},
         },
     }).encode()
@@ -312,8 +330,11 @@ def analyze_with_ai(articles: list[dict]) -> dict | None:
     })
     for attempt in range(3):
         try:
-            with urlopen(req, timeout=60) as r:
+            with urlopen(req, timeout=180) as r:
                 resp = json.loads(r.read())
+            finish = resp["candidates"][0].get("finishReason", "")
+            if finish == "MAX_TOKENS":
+                log.warning("AI 出力が上限で打ち切られました (finishReason=MAX_TOKENS)")
             text = resp["candidates"][0]["content"]["parts"][0]["text"].strip()
             if "```json" in text:
                 text = text.split("```json")[1].split("```")[0].strip()
@@ -415,6 +436,14 @@ def _article_toggle(a: dict) -> dict:
     if a.get("business_use"):
         children.append(_para(f"💼 ビジネス活用: {a['business_use']}"))
     children.append(_para(f"📊 インパクト [{a.get('impact', '')}]: {a.get('impact_reason', '')}"))
+    if a.get("impact") == "High":
+        bi = a.get("business_impact")
+        values = {"factors": a.get("factors"), **(bi if isinstance(bi, dict) else {})}
+        for key, (mark, label) in checks.EXTRA_FIELDS.items():
+            v = values.get(key)
+            v = "、".join(str(x) for x in v) if isinstance(v, list) else str(v or "").strip()
+            if v:
+                children.append(_para(f"{mark} {label}: {v}"))
     if url:
         children.append(_para_link("🔗 記事を読む", url))
     return _toggle(title, children)
@@ -501,6 +530,40 @@ def _find_today_pages(nc: NotionClient, title: str) -> list[str]:
     })
     return [p["id"] for p in res.get("results", []) if not p.get("archived")]
 
+def _archive(nc: NotionClient, page_id: str) -> None:
+    try:
+        nc.request("PATCH", f"pages/{page_id}", {"archived": True})
+    except Exception as e:  # noqa: BLE001
+        log.warning(f"ページのアーカイブ失敗 {page_id}: {e}")
+
+def _publish_and_check(nc: NotionClient, page_id: str, date_str: str, strict: bool) -> tuple[str, list]:
+    """HTML 生成・挿入 → 読み戻し検査。リンク/embed の NG は修復して再検査（最大3回・LLM 不使用）"""
+    need_embed = HTML_BASE_URL.startswith("https://")
+    for n in range(1, MAX_ATTEMPTS + 1):
+        msg = publish_top_pick_html(nc, page_id, DOCS_DIR, date_str, HTML_BASE_URL)
+        log.info(msg)
+        try:
+            blocks = nc.children(page_id)
+            result = checks.check_page_content(nc, blocks, strict)
+            result.append(("HTML生成", not msg.startswith("html error"), msg))
+            html_checks = checks.check_page_html(blocks, need_embed)
+            result += html_checks
+        except Exception as e:  # noqa: BLE001
+            result, html_checks = [("ページ読み戻し", False, str(e))], []
+        # ページ本文の NG はここでは直せない（作成時に再生成済み）。HTML 関連のみ修復して再試行
+        fixable = not checks.passed(html_checks) or msg.startswith("html error") or not html_checks
+        if not fixable or n == MAX_ATTEMPTS:
+            return msg, result
+        log.warning(f"ページ検査NG → 修復して再検査 {n}/{MAX_ATTEMPTS}: {checks.ng_reasons(result)}")
+        try:  # 重複した HTML リンク / embed は2個目以降を除去
+            for match in (checks.is_html_link, checks.is_html_embed):
+                for extra in [b for b in nc.children(page_id) if match(b)][1:]:
+                    nc.request("DELETE", f"blocks/{extra['id']}")
+        except Exception as e:  # noqa: BLE001
+            log.warning(f"重複ブロック除去に失敗: {e}")
+        time.sleep(2 * n)
+    return msg, result
+
 def _execute_job() -> bool:
     """成功なら True。検証不合格・例外で最終失敗なら False"""
     log.info("━━━ Newspick ジョブ 開始 ━━━")
@@ -522,7 +585,11 @@ def _execute_job() -> bool:
                 log.warning(f"同日の不合格/重複ページをアーカイブ: {pid} ({why})")
                 nc.request("PATCH", f"pages/{pid}", {"archived": True})
 
+        strict = False  # 再利用ページ（旧形式を含む）は追加項目を要求しない
         if page_id is None:
+            strict = True
+            fallback_id = None  # 基本検証は合格したが追加項目が NG のページ
+            feedback = ""
             articles = None
             analysis = None
             reason   = "unknown"
@@ -538,7 +605,7 @@ def _execute_job() -> bool:
                     else:
                         if not analysis:
                             log.info("Step 2: AI 分析（和訳・要約・分類）")
-                            analysis = analyze_with_ai(articles)
+                            analysis = analyze_with_ai(articles, feedback)
                         log.info("Step 3: Notion ページ作成")
                         new_id = _create_page()
                         log.info("Step 4: Notion ブロック追加")
@@ -547,40 +614,52 @@ def _execute_job() -> bool:
                         else:
                             log.warning("AI 分析失敗 → 英文のままトグル形式で転記")
                             add_blocks_raw(new_id, articles)
-                        ok, why, _ = verify_page(nc, new_id)
+                        ok, why, blocks = verify_page(nc, new_id)
                         if ok:
-                            page_id = new_id
-                            break
+                            result = checks.check_page_content(nc, blocks, strict=True)
+                            if fallback_id:
+                                _archive(nc, fallback_id)
+                                fallback_id = None
+                            if checks.passed(result):
+                                page_id = new_id
+                                break
+                            # 形式NG: ページは残したまま、理由をモデルに渡して再生成
+                            fallback_id, new_id = new_id, None
+                            feedback = why = checks.ng_reasons(result)
+                            analysis = None
                         reason = f"attempt {n}: {why}"
                 except Exception as e:  # noqa: BLE001
                     log.exception("ジョブ実行中に例外が発生しました")
                     reason = f"attempt {n}: exception: {e}"
                 log.error(f"検証不合格/失敗 {reason}")
                 if new_id:
-                    try:
-                        nc.request("PATCH", f"pages/{new_id}", {"archived": True})
-                    except Exception:  # noqa: BLE001
-                        pass
+                    _archive(nc, new_id)
                 if n < MAX_ATTEMPTS:
                     time.sleep(RETRY_WAIT_SEC * n)
+            page_id = page_id or fallback_id  # 最終NGでもページは残す（下の検査で非ゼロ終了）
             if page_id is None:
                 status["reason"] = reason
                 _write_status(status)
+                log.error(f"{checks.FINAL_NG_MARK} {reason}")
                 log.error("━━━ Newspick ジョブ 失敗（再試行上限）━━━")
                 return False
 
-        status.update(result="success", reason="ok", page_id=page_id)
-        # HTML 生成 + Notion へリンク挿入（失敗してもジョブは成功扱い）
-        msg = publish_top_pick_html(nc, page_id, DOCS_DIR, date_str, HTML_BASE_URL)
+        status["page_id"] = page_id
+        # HTML 生成 + Notion へリンク挿入 → 読み戻し検査
+        msg, result = _publish_and_check(nc, page_id, date_str, strict)
         status["html"] = msg
-        log.info(msg)
-        if msg.startswith("html error"):
-            log.warning("HTML 生成に失敗（Notion ページ自体は成功）")
-        else:
+        status["checks"] = checks.report("Newspick ページ検査", result, log)
+        if not msg.startswith("html error"):
             try:
                 build_index(DOCS_DIR)
             except OSError as e:
                 log.warning(f"index.html 生成失敗: {e}")
+        if not checks.passed(result):
+            status["reason"] = f"{checks.FINAL_NG_MARK}: {checks.ng_reasons(result)}"
+            _write_status(status)
+            log.error(f"{checks.FINAL_NG_MARK} 検証不合格: {checks.ng_reasons(result)}")
+            return False
+        status.update(result="success", reason="ok")
         _write_status(status)
         log.info("━━━ Newspick ジョブ 完了 ━━━")
         return True

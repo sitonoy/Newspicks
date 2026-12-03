@@ -75,9 +75,9 @@ HUMAN = {
         "未設定の場合は Traceback を元に scripts/ 配下を修正してください。"
     ),
     "verify_failed": (
-        "Notion ページ検証に3回連続で不合格でした（収集記事の不足・ブロック欠落等）。\n"
+        "作成物の検査に最終不合格でした（Notion ページの項目/HTMLリンク/embed、または X投稿下書き）。\n"
         "自動修正が設定済みなら PR が作成されます。未設定の場合は newspick_status.json の reason と\n"
-        "scripts/newspick_verify.py を確認し、ニュースソース/検証条件を見直してください。"
+        "scripts/newspick_checks.py / newspick_verify.py を確認し、プロンプト/検査条件を見直してください。"
     ),
     "unknown": (
         "原因を自動特定できませんでした。\n"
@@ -150,6 +150,11 @@ def classify(log: str, status: dict | None = None) -> dict:
                             r"\b400\b.*notion|notion.*\b400\b")
     if ev:
         return result("notion_schema", ev)
+
+    # 5.5) 作成物の検査が最終NG（ログ中の一時障害の痕跡より優先）
+    ev = _lines_with(lines, r"FINAL_CHECK_FAILED")
+    if ev:
+        return result("verify_failed", ev)
 
     tb = _last_traceback(lines)
     own_tb = any(re.search(r"scripts[/\\]", ln) for ln in tb)
