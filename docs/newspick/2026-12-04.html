@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026-12-04 AI ニュース Top Pick</title>
+<script>document.documentElement.className='js'</script>
+<style>
+:root{--ink:#0c0a09;--body:#33302e;--muted:#6b655e;--hair:#e7e5e4;--strong:#f0efed;--canvas:#f5f5f5;--pill:#292524;
+--mint:#a7e5d3;--peach:#f4c5a8;--lav:#c8b8e0;--sky:#a8c8e8;
+--serif:"EB Garamond","Hiragino Mincho ProN","Yu Mincho",Georgia,"Times New Roman",serif;
+--sans:Inter,"Hiragino Sans","Yu Gothic Medium","Yu Gothic","Meiryo","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);letter-spacing:.15px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
+.slide{--fs:26px;position:relative;width:1080px;height:1080px;background:#fff;overflow:hidden;padding:36px 52px 0;display:flex;flex-direction:column;page-break-after:always}
+.slide::before{content:"";position:absolute;right:-140px;top:-170px;width:420px;height:420px;border-radius:50%;
+background:radial-gradient(circle at 40% 40%,var(--peach),var(--lav) 55%,rgba(200,184,224,0) 72%);opacity:.3;pointer-events:none}
+.slide>*{position:relative}
+.top{display:flex;gap:14px;align-items:center;flex:0 0 auto;font-size:22px}
+.badge{display:inline-block;background:var(--strong);font-size:22px;font-weight:600;padding:3px 16px;border-radius:9999px}
+.top .no{margin-left:auto;font-family:var(--serif);font-size:26px;color:var(--muted)}
+.slide h1{margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.3;flex:0 0 auto;word-break:auto-phrase}
+.slide h1.long{font-size:34px}
+.c{flex:1;min-height:0;margin:20px 0 0;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.c>*{flex:0 0 auto}
+.fg{margin:0}
+.pic{position:relative;width:100%;height:300px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 30% 30%,var(--peach),var(--lav) 55%,var(--sky) 100%)}
+.pic .ico{opacity:.55}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.fg figcaption{margin-top:4px;font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{border-top:2px solid var(--ink);padding-top:10px}
+.sec h2{margin:0 0 6px;font-size:24px;font-weight:700}
+.sec p{margin:0;font-size:var(--fs);line-height:1.5;color:var(--body)}
+.sec.hi{border:0;background:var(--pill);padding:12px 22px 14px}
+.sec.hi h2{color:var(--mint)}
+.sec.hi p{color:#fff}
+.slide table{border-collapse:collapse;width:100%;table-layout:fixed}
+.slide th,.slide td{text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--hair)}
+.slide table.bi th{width:220px;background:var(--strong);padding:8px 12px;font-size:22px;line-height:1.45;border-bottom:3px solid #fff}
+.slide table.bi td{padding:8px 0 8px 18px;font-size:var(--fs);line-height:1.4;color:var(--body)}
+.slide table.mx th{font-size:22px;border-bottom:2px solid var(--ink);padding:0 12px 8px 0}
+.slide table.mx td{font-size:24px;line-height:1.45;padding:12px 14px 12px 0;color:var(--body)}
+.slide table.mx td.t{color:var(--ink);font-weight:600}
+.slide table.mx td.n{font-family:var(--serif);color:var(--muted);font-size:28px}
+.meter{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.meter svg{width:90px;height:21px}
+.foot{flex:0 0 auto;display:flex;justify-content:space-between;gap:20px;margin:14px 0 0;padding:10px 150px 16px 0;border-top:1px solid var(--hair);font-size:22px;color:var(--muted)}
+.foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{background:#fafafa}
+.cover::before{right:auto;left:200px;top:-60px;width:720px;height:720px;opacity:.45;
+background:radial-gradient(circle at 35% 35%,var(--mint),var(--sky) 38%,var(--lav) 62%,rgba(200,184,224,0) 74%)}
+.cover .meta{font-size:24px;font-weight:600;color:var(--body)}
+.slide.cover h1{font-size:60px;font-weight:300;margin-top:4px}
+.cover .c{gap:12px}
+.cc{display:grid;grid-template-columns:64px 1fr;gap:12px;background:rgba(255,255,255,.86);border:1px solid var(--hair);padding:12px 20px;text-decoration:none}
+.cc .n{font-family:var(--serif);font-size:36px;line-height:1.2;color:var(--muted)}
+.cc .h{display:block;font-size:var(--fs);font-weight:600;line-height:1.4;word-break:auto-phrase}
+.cc .m{display:block;font-size:22px;color:var(--muted);margin-top:2px}
+.pager{position:fixed;right:8px;bottom:6px;display:flex;gap:6px;z-index:9}
+.pager button{border:0;background:var(--pill);color:#fff;width:32px;height:32px;font-size:15px;cursor:pointer}
+@media screen{
+.js body{overflow:hidden}
+.js .slide{visibility:hidden;position:absolute;left:50%;top:50%;margin:-540px 0 0 -540px;transform:scale(var(--k,1));transform-origin:center}
+.js .slide.on{visibility:visible}
+}
+@page{size:1080px 1080px;margin:0}
+@media print{
+html,body{background:#fff}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{margin:0;break-after:page}
+.pager{display:none}
+}
+</style></head><body>
+<section class="slide cover"><div class="top"><span class="meta">2026-12-04　AI TOP PICK 4 件</span></div><h1>今日のAIを1枚で</h1><div class="c"><a class="cc" href="#2" data-go="2"><span class="n">01</span><span><span class="h">OpenAI、気候変動に関する環境汚染で人権侵害の苦情を申し立てられる</span><span class="m">規制・政策・倫理　The Verge</span></span></a><a class="cc" href="#4" data-go="4"><span class="n">02</span><span><span class="h">Nvidiaのジェンスン・フアンCEO、上院公聴会で中国へのチップ密輸を初めて認める</span><span class="m">規制・政策・倫理　NPR</span></span></a><a class="cc" href="#6" data-go="6"><span class="n">03</span><span><span class="h">OpenAIとAnthropicの技術的開示が米国のエース暗号化に関する警告を誘発</span><span class="m">規制・政策・倫理　Financial Times</span></span></a><a class="cc" href="#8" data-go="8"><span class="n">04</span><span><span class="h">Google、ヘルスケアAI開発者向けのオープンモデル「MedGemma 2」を発表</span><span class="m">LLM・基盤モデル　research.google</span></span></a></div><div class="foot"><span>AI Top Pick　2026-12-04</span><span>1 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（1/2）</span></div><h1>OpenAI、気候変動に関する環境汚染で人権侵害の苦情を申し立てられる</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/02/STK155_OPEN_AI_CVirginia__A.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.732984293194%2C100%2C78.534031413613&amp;w=1200" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: The Verge（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>国連人権理事会に対して、OpenAIが電力集約型のAIデータセンターが引き起こす気候変動による人権侵害を防ぐための適切な措置をとっていないとする苦情が申し立てられた。同社は気候変動リスクへの対応不足を指摘されている。</p></div><div class="sec"><h2>要因（背景）</h2><p>エネルギー集約型のAIデータセンターが気候変動を通じて人権侵害を引き起こしているとし、国連人権理事会に新しい苦情が申し立てられたため。</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/ai-artificial-intelligence/1049817/openai-chatgpt-human-rights-complaint-climate" target="_blank" rel="noopener">The Verge</a>（2026-12-03）　2026-12-04</span><span>2 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（2/2）</span></div><h1>OpenAI、気候変動に関する環境汚染で人権侵害の苦情を申し立てられる</h1><div class="c"><div class="sec"><h2>影響</h2><p>AIデータセンターを運営・利用するすべてのテック企業が、気候変動や環境負荷に関する法的・人権上のリスク評価を見直さざるを得なくなる。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>大規模データセンターを保有・利用するAI事業者およびクラウドプロバイダー</td></tr><tr><th>変化のメカニズム</th><td>環境負荷に対する法的な責任追及や規制が強まることで、インフラコストや調達要件が変わるため</td></tr><tr><th>日本企業への影響</th><td>日本のデータセンター事業者や大手クラウドユーザーに対しても、環境配慮の調達基準が厳格化すると推察される</td></tr><tr><th>時間軸</th><td>中期（法規制や国連の動向が実務の調達基準に反映されるまで数年を要すると想定されるため）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>データセンターを多用する大規模AIサービス運営企業は、環境負荷に関するステークホルダーからの法的・社会的圧力に備え、電力調達のグリーン化を早期に計画に組み込む必要がある。</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/ai-artificial-intelligence/1049817/openai-chatgpt-human-rights-complaint-climate" target="_blank" rel="noopener">The Verge</a>（2026-12-03）　2026-12-04</span><span>3 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（1/2）</span></div><h1>Nvidiaのジェンスン・フアンCEO、上院公聴会で中国へのチップ密輸を初めて認める</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://npr.brightspotcdn.com/dims3/default/strip/false/crop/5421x3049+0+0/resize/1400/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F75%2F30%2F3c811f324913a3d0b057e46efe22%2Fgettyimages-2308101698.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: NPR（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>NvidiaのCEOであるジェンスン・フアンが上院銀行委員会の公聴会で証言し、同社の先進的なAIチップが中国に密輸されていたことを初めて認めた。また、自身の不倫関係についても言及し注目を集めた。</p></div><div class="sec"><h2>要因（背景）</h2><p>米上院銀行委員会での証言の場で、NvidiaのAIチップが中国へ流出・密輸されていた事実をCEO自身が初めて認めたため。</p></div></div><div class="foot"><span>出典: <a href="https://www.npr.org/2026/12/03/nx-s1-6062183/takeaways-nvidia-jensen-huang-senate-testimony" target="_blank" rel="noopener">NPR</a>（2026-12-03）　2026-12-04</span><span>4 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（2/2）</span></div><h1>Nvidiaのジェンスン・フアンCEO、上院公聴会で中国へのチップ密輸を初めて認める</h1><div class="c"><div class="sec"><h2>影響</h2><p>AI半導体のトップ企業トップが米国上院で輸出管理の抜け穴や密輸を認めたことで、地政学リスクと規制の行方に直接的な影響を与えるから。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>AI半導体メーカー、クラウド事業者、およびグローバルサプライチェーンに関わるすべてのテック企業</td></tr><tr><th>変化のメカニズム</th><td>輸出管理違反や密輸の事実が公に認められたことで、政府による半導体輸出の監査・規制がさらに強化されるため</td></tr><tr><th>日本企業への影響</th><td>日本の半導体関連企業やAIインフラを調達する企業に対しても、より厳格なコンプライアンスが求められると推察される</td></tr><tr><th>時間軸</th><td>短期（規制当局による即座の調査や政策見直しに直結するため）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>半導体サプライチェーンやAIインフラを調達する企業は、地政学的リスクや輸出管理規制の厳格化に伴うサプライチェーンの変動リスクを前提とした調達戦略を維持する必要がある。</p></div></div><div class="foot"><span>出典: <a href="https://www.npr.org/2026/12/03/nx-s1-6062183/takeaways-nvidia-jensen-huang-senate-testimony" target="_blank" rel="noopener">NPR</a>（2026-12-03）　2026-12-04</span><span>5 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（1/2）</span></div><h1>OpenAIとAnthropicの技術的開示が米国のエース暗号化に関する警告を誘発</h1><div class="c"><div class="sec"><h2>出来事</h2><p>OpenAIとAnthropicによる技術的ブレイクスルーの開示を受け、米国家安全保障局（NSA）やハイテク業界が、機密情報を保護する暗号化システムに対する深刻な脅威について警告を発した。</p></div><div class="sec"><h2>要因（背景）</h2><p>OpenAIとAnthropicによる技術的ブレイクスルーの開示が、米国家安全保障局（NSA）およびテクノロジー業界に暗号化システムへの脅威を警告させるトリガーとなったため。</p></div></div><div class="foot"><span>出典: <a href="https://www.ft.com/content/319cf763-44ce-4597-bfd6-518d73038f39?syn-25a6b1a6=1" target="_blank" rel="noopener">Financial Times</a>（2026-12-03）　2026-12-04</span><span>6 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（2/2）</span></div><h1>OpenAIとAnthropicの技術的開示が米国のエース暗号化に関する警告を誘発</h1><div class="c"><div class="sec"><h2>影響</h2><p>AIの進化が既存の暗号化の安全性に直接影響を及ぼし、国家安全保障および企業のサイバーセキュリティ戦略の抜本的な見直しが必要になるから。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>金融機関、政府機関、および機密情報を扱うすべての企業のサイバーセキュリティ部門</td></tr><tr><th>変化のメカニズム</th><td>AIの技術的進展により従来の暗号解読リスクが高まることで、セキュリティ標準の変更を余儀なくされるため</td></tr><tr><th>日本企業への影響</th><td>日本の官公庁や金融・インフラ企業における暗号資産・通信データの保護方針に重大な影響を与えると推察される</td></tr><tr><th>時間軸</th><td>中期（暗号標準の移行には数年のスパンが必要とされるため）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>サイバーセキュリティ部門およびCIOは、次世代AIによる暗号解読リスクを見据え、耐量子暗号やより強固な暗号化インフラへの移行計画を前倒しして検討する必要がある。</p></div></div><div class="foot"><span>出典: <a href="https://www.ft.com/content/319cf763-44ce-4597-bfd6-518d73038f39?syn-25a6b1a6=1" target="_blank" rel="noopener">Financial Times</a>（2026-12-03）　2026-12-04</span><span>7 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">LLM・基盤モデル</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.04（1/2）</span></div><h1>Google、ヘルスケアAI開発者向けのオープンモデル「MedGemma 2」を発表</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://storage.googleapis.com/gweb-research2023-media/images/HO_previewImage1.width-800.format-jpeg.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: research.google（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>GoogleのAI、クラウド、DeepMindなどのチームが協力し、ヘルスケアAI開発者向けで最も高性能なオープンモデル「MedGemma 2」を発表した。</p></div><div class="sec"><h2>要因（背景）</h2><p>Google AI、Cloud、DeepMind、Research各チームが協力し、ヘルスケアAI開発者向けのオープンモデルとして最も能力の高い「MedGemma 2」を開発・発表したため。</p></div></div><div class="foot"><span>出典: <a href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/" target="_blank" rel="noopener">research.google</a>（2026-12-03）　2026-12-04</span><span>8 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">LLM・基盤モデル</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.04（2/2）</span></div><h1>Google、ヘルスケアAI開発者向けのオープンモデル「MedGemma 2」を発表</h1><div class="c"><div class="sec"><h2>影響</h2><p>医療・バイオ領域におけるオープンモデルの性能が向上し、ヘルスケア業界でのAI導入の敷居が大きく下がるから。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>医療機関、製薬企業、およびヘルステック関連のソフトウェア開発企業</td></tr><tr><th>変化のメカニズム</th><td>高度な医療特化型オープンモデルが利用可能になることで、独自開発のコストと時間が削減されるため</td></tr><tr><th>日本企業への影響</th><td>日本の医療・創薬分野におけるAI活用やローカル環境でのモデル検証が活発化すると推察される</td></tr><tr><th>時間軸</th><td>短期〜中期（医療現場での検証を経て実システムへの導入が進むため）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>医療機関やヘルステック企業は、MedGemma 2を活用することで、専門性の高い医療分野のデータ処理や診断支援システムの構築コストを大幅に削減できる。</p></div></div><div class="foot"><span>出典: <a href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/" target="_blank" rel="noopener">research.google</a>（2026-12-03）　2026-12-04</span><span>9 / 10</span></div></section>
+<section class="slide"><div class="top"><span class="badge">SUMMARY</span></div><h1>本日の4件はいずれもインパクト High</h1><div class="c"><table class="mx"><colgroup><col style="width:56px"><col style="width:400px"><col><col style="width:136px"></colgroup><tr><th>No.</th><th>出来事</th><th>影響を受ける業界・機能</th><th>時間軸</th></tr><tr><td class="n">01</td><td class="t">OpenAI、気候変動に関する環境汚染で人権侵害の苦情を申し立てられる</td><td>大規模データセンターを保有・利用するAI事業者およびクラウドプロバイダー</td><td>中期</td></tr><tr><td class="n">02</td><td class="t">Nvidiaのジェンスン・フアンCEO、上院公聴会で中国へのチップ密輸を初めて認める</td><td>AI半導体メーカー、クラウド事業者、およびグローバルサプライチェーンに関わるすべてのテック企業</td><td>短期</td></tr><tr><td class="n">03</td><td class="t">OpenAIとAnthropicの技術的開示が米国のエース暗号化に関する警告を誘発</td><td>金融機関、政府機関、および機密情報を扱うすべての企業のサイバーセキュリティ部門</td><td>中期</td></tr><tr><td class="n">04</td><td class="t">Google、ヘルスケアAI開発者向けのオープンモデル「MedGemma 2」を発表</td><td>医療機関、製薬企業、およびヘルステック関連のソフトウェア開発企業</td><td>短期</td></tr></table></div><div class="foot"><span>AI Top Pick　2026-12-04</span><span>10 / 10</span></div></section>
+<div class="pager"><button id="prev" aria-label="前へ">←</button><button id="next" aria-label="次へ">→</button></div>
+<script>
+(function(){var s=[].slice.call(document.querySelectorAll('.slide')),i=0,n=s.length;
+function fit(){s.forEach(function(e){var c=e.querySelector('.c'),f=30,h=300,p=e.querySelector('.pic');if(e.classList.contains('cover'))f=28;
+function set(){e.style.setProperty('--fs',f+'px');if(p)p.style.height=h+'px'}function over(){return c.scrollHeight>c.clientHeight+1}set();
+while(over()&&f>26){f--;set()}while(over()&&p&&h>200){h-=20;set()}while(over()&&f>22){f--;set()}})}
+function k(){var v=Math.min(innerWidth/1080,innerHeight/1080);document.documentElement.style.setProperty('--k',v)}
+function show(j){i=Math.max(0,Math.min(n-1,j));s.forEach(function(e,x){e.classList.toggle('on',x===i)});
+if(history.replaceState)history.replaceState(null,'','#'+(i+1))}
+function go(d){show(i+d)}
+function hash(){var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1)}
+addEventListener('resize',k);k();fit();addEventListener('load',fit);hash();addEventListener('hashchange',hash);
+addEventListener('keydown',function(e){var c=e.key;
+if(c==='ArrowRight'||c==='PageDown'||c===' ')go(1);else if(c==='ArrowLeft'||c==='PageUp')go(-1);
+else if(c==='Home')show(0);else if(c==='End')show(n-1)});
+addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();show(parseInt(g.getAttribute('data-go'),10)-1);return}
+if(e.target.closest('a,button'))return;go(e.clientX<innerWidth*0.3?-1:1)});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+document.getElementById('prev').onclick=function(){go(-1)};document.getElementById('next').onclick=function(){go(1)};
+})();
+</script>
+</body></html>
