@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026-12-10 AI ニュース Top Pick</title>
+<script>document.documentElement.className='js'</script>
+<style>
+:root{--ink:#0c0a09;--body:#33302e;--muted:#6b655e;--hair:#e7e5e4;--strong:#f0efed;--canvas:#f5f5f5;--pill:#292524;
+--mint:#a7e5d3;--peach:#f4c5a8;--lav:#c8b8e0;--sky:#a8c8e8;
+--serif:"EB Garamond","Hiragino Mincho ProN","Yu Mincho",Georgia,"Times New Roman",serif;
+--sans:Inter,"Hiragino Sans","Yu Gothic Medium","Yu Gothic","Meiryo","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);letter-spacing:.15px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
+.slide{--fs:26px;position:relative;width:1080px;height:1080px;background:#fff;overflow:hidden;padding:36px 52px 0;display:flex;flex-direction:column;page-break-after:always}
+.slide::before{content:"";position:absolute;right:-140px;top:-170px;width:420px;height:420px;border-radius:50%;
+background:radial-gradient(circle at 40% 40%,var(--peach),var(--lav) 55%,rgba(200,184,224,0) 72%);opacity:.3;pointer-events:none}
+.slide>*{position:relative}
+.top{display:flex;gap:14px;align-items:center;flex:0 0 auto;font-size:22px}
+.badge{display:inline-block;background:var(--strong);font-size:22px;font-weight:600;padding:3px 16px;border-radius:9999px}
+.top .no{margin-left:auto;font-family:var(--serif);font-size:26px;color:var(--muted)}
+.slide h1{margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.3;flex:0 0 auto;word-break:auto-phrase}
+.slide h1.long{font-size:34px}
+.c{flex:1;min-height:0;margin:20px 0 0;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.c>*{flex:0 0 auto}
+.fg{margin:0}
+.pic{position:relative;width:100%;height:300px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 30% 30%,var(--peach),var(--lav) 55%,var(--sky) 100%)}
+.pic .ico{opacity:.55}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.fg figcaption{margin-top:4px;font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{border-top:2px solid var(--ink);padding-top:10px}
+.sec h2{margin:0 0 6px;font-size:24px;font-weight:700}
+.sec p{margin:0;font-size:var(--fs);line-height:1.5;color:var(--body)}
+.sec.hi{border:0;background:var(--pill);padding:12px 22px 14px}
+.sec.hi h2{color:var(--mint)}
+.sec.hi p{color:#fff}
+.slide table{border-collapse:collapse;width:100%;table-layout:fixed}
+.slide th,.slide td{text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--hair)}
+.slide table.bi th{width:220px;background:var(--strong);padding:8px 12px;font-size:22px;line-height:1.45;border-bottom:3px solid #fff}
+.slide table.bi td{padding:8px 0 8px 18px;font-size:var(--fs);line-height:1.4;color:var(--body)}
+.slide table.mx th{font-size:22px;border-bottom:2px solid var(--ink);padding:0 12px 8px 0}
+.slide table.mx td{font-size:24px;line-height:1.45;padding:12px 14px 12px 0;color:var(--body)}
+.slide table.mx td.t{color:var(--ink);font-weight:600}
+.slide table.mx td.n{font-family:var(--serif);color:var(--muted);font-size:28px}
+.meter{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.meter svg{width:90px;height:21px}
+.foot{flex:0 0 auto;display:flex;justify-content:space-between;gap:20px;margin:14px 0 0;padding:10px 150px 16px 0;border-top:1px solid var(--hair);font-size:22px;color:var(--muted)}
+.foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{background:#fafafa}
+.cover::before{right:auto;left:200px;top:-60px;width:720px;height:720px;opacity:.45;
+background:radial-gradient(circle at 35% 35%,var(--mint),var(--sky) 38%,var(--lav) 62%,rgba(200,184,224,0) 74%)}
+.cover .meta{font-size:24px;font-weight:600;color:var(--body)}
+.slide.cover h1{font-size:60px;font-weight:300;margin-top:4px}
+.cover .c{gap:12px}
+.cc{display:grid;grid-template-columns:64px 1fr;gap:12px;background:rgba(255,255,255,.86);border:1px solid var(--hair);padding:12px 20px;text-decoration:none}
+.cc .n{font-family:var(--serif);font-size:36px;line-height:1.2;color:var(--muted)}
+.cc .h{display:block;font-size:var(--fs);font-weight:600;line-height:1.4;word-break:auto-phrase}
+.cc .m{display:block;font-size:22px;color:var(--muted);margin-top:2px}
+.pager{position:fixed;right:8px;bottom:6px;display:flex;gap:6px;z-index:9}
+.pager button{border:0;background:var(--pill);color:#fff;width:32px;height:32px;font-size:15px;cursor:pointer}
+@media screen{
+.js body{overflow:hidden}
+.js .slide{visibility:hidden;position:absolute;left:50%;top:50%;margin:-540px 0 0 -540px;transform:scale(var(--k,1));transform-origin:center}
+.js .slide.on{visibility:visible}
+}
+@page{size:1080px 1080px;margin:0}
+@media print{
+html,body{background:#fff}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{margin:0;break-after:page}
+.pager{display:none}
+}
+</style></head><body>
+<section class="slide cover"><div class="top"><span class="meta">2026-12-10　AI TOP PICK 3 件</span></div><h1>今日のAIを1枚で</h1><div class="c"><a class="cc" href="#2" data-go="2"><span class="n">01</span><span><span class="h">Nvidia、フアンCEOの基本給を1ドルに　当局調査の範囲拡大も開示</span><span class="m">ビジネス・投資　NBC News</span></span></a><a class="cc" href="#5" data-go="5"><span class="n">02</span><span><span class="h">Google、仕事向けAIエージェント「Gemini agent」を全世界で提供開始</span><span class="m">エージェント・自動化　The Verge</span></span></a><a class="cc" href="#7" data-go="7"><span class="n">03</span><span><span class="h">トランプ大統領、AIを使ったハッキングについてAI顧問・企業幹部と会合</span><span class="m">規制・政策・倫理　Reuters</span></span></a></div><div class="foot"><span>AI Top Pick　2026-12-10</span><span>1 / 9</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">ビジネス・投資</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（1/3）</span></div><h1>Nvidia、フアンCEOの基本給を1ドルに　当局調査の範囲拡大も開示</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://media-cldnry.s-nbcnews.com/image/upload/t_nbcnews-fp-1200-630,f_auto,q_auto:best/rockcms/2026-11/261112-nvidia-rs-ea02c3.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: NBC News（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>Nvidiaは証券届出書で、先月の取締役会によるジェンスン・フアンCEO復帰時に基本給を1ドルへ引き下げたと開示し、事業に対する調査が広範囲に及んでいることも認めた。あわせて2026会計年度の内部統制評価と、監査人PwCの関連監査意見に依拠できなくなったと発表している。決算発表は遅れたままである。</p></div><div class="sec"><h2>要因（背景）</h2><p>CEOの不祥事と復帰、内部統制評価の撤回、当局調査の範囲拡大、決算発表の遅延</p></div></div><div class="foot"><span>出典: <a href="https://www.nbcnews.com/business/corporations/nvidia-cuts-jensen-huangs-salary-1-acknowledges-probes-rcna613779" target="_blank" rel="noopener">NBC News</a>（2026-12-10）　2026-12-10</span><span>2 / 9</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">ビジネス・投資</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（2/3）</span></div><h1>Nvidia、フアンCEOの基本給を1ドルに　当局調査の範囲拡大も開示</h1><div class="c"><div class="sec"><h2>影響</h2><p>AIインフラをNvidia製GPUに依存するクラウド事業者・AI開発企業の調達・財務部門が、供給元の財務開示と経営体制の不確実性を調達計画と投資判断に織り込む必要に迫られる。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>AIインフラ調達部門、クラウド事業者、Nvidia株を保有する機関投資家</td></tr><tr><th>変化のメカニズム</th><td>監査意見と内部統制の信頼性が揺らぐと、決算・ガイダンスが出ないまま投資家と取引先が判断を迫られ、資本コストと取引条件の見直しが起きる</td></tr><tr><th>日本企業への影響</th><td>Nvidia製GPUで生成AI基盤を構築中の国内クラウド事業者・大手製造業は、調達スケジュールとマルチベンダー化の検討を前倒しする必要がある</td></tr><tr><th>時間軸</th><td>短期（決算発表・監査意見の再発行まで数週間〜数か月）</td></tr></table></div></div><div class="foot"><span>出典: <a href="https://www.nbcnews.com/business/corporations/nvidia-cuts-jensen-huangs-salary-1-acknowledges-probes-rcna613779" target="_blank" rel="noopener">NBC News</a>（2026-12-10）　2026-12-10</span><span>3 / 9</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">ビジネス・投資</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（3/3）</span></div><h1>Nvidia、フアンCEOの基本給を1ドルに　当局調査の範囲拡大も開示</h1><div class="c"><div class="sec hi"><h2>打ち手</h2><p>GPUを大量調達するクラウド事業者や大手製造業の調達部門が、Nvidia単独依存を前提とした数年分の調達計画に代替GPU・クラウド経由調達の選択肢を組み込むと、供給元のガバナンス問題が長期化した場合の調達停滞リスクを抑えられる。</p></div></div><div class="foot"><span>出典: <a href="https://www.nbcnews.com/business/corporations/nvidia-cuts-jensen-huangs-salary-1-acknowledges-probes-rcna613779" target="_blank" rel="noopener">NBC News</a>（2026-12-10）　2026-12-10</span><span>4 / 9</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">エージェント・自動化</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（1/2）</span></div><h1>Google、仕事向けAIエージェント「Gemini agent」を全世界で提供開始</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/STK255_Google_Gemini_B_474198.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.732984293194%2C100%2C78.534031413613&amp;w=1200" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: The Verge（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>GoogleはGoogle Workspace製品やSlackなどの連携サービス内でタスクを実行する業務向けAIエージェント「Gemini agent」の全世界展開を始めた。個人やチーム向けに特化型エージェント「Minis」を作れる機能も発表した。Gemini agentはクラウド上で動作する。</p></div><div class="sec"><h2>要因（背景）</h2><p>Workspace内でのタスク実行、Slack等外部サービスとの連携、個人・チーム向けMinisの作成機能</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/tech/1052532/google-gemini-ai-agent-work-minis" target="_blank" rel="noopener">The Verge</a>（2026-12-08）　2026-12-10</span><span>5 / 9</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">エージェント・自動化</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（2/2）</span></div><h1>Google、仕事向けAIエージェント「Gemini agent」を全世界で提供開始</h1><div class="c"><div class="sec"><h2>影響</h2><p>Google Workspaceを使う企業の業務部門で、部門単位のエージェント作成が可能になり、情報システム部門には利用ルールと権限管理の整備が求められる。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>Workspace導入企業の業務部門・情報システム部門、業務自動化SaaSベンダー</td></tr><tr><th>変化のメカニズム</th><td>既に使っている業務基盤の中でエージェントが動くため、追加ツール導入なしに部門ごとの自動化が始まり、RPAや単機能SaaSの役割を置き換えていく</td></tr><tr><th>日本企業への影響</th><td>Workspaceを導入している国内企業では、現場主導でMinisが増える前に、データアクセス範囲と承認フローのガバナンスを決めておく必要がある</td></tr><tr><th>時間軸</th><td>短期（全世界で提供開始済み）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>Google Workspaceを全社導入している企業の営業企画部門が、週次レポート作成や案件情報の集約をMinisとして定型化すると、メール・ドキュメント・Slackをまたぐ手作業の転記を削減できる。</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/tech/1052532/google-gemini-ai-agent-work-minis" target="_blank" rel="noopener">The Verge</a>（2026-12-08）　2026-12-10</span><span>6 / 9</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（1/2）</span></div><h1>トランプ大統領、AIを使ったハッキングについてAI顧問・企業幹部と会合</h1><div class="c"><div class="sec"><h2>出来事</h2><p>トランプ米大統領がAI顧問や企業幹部と、AIを使ったハッキングについて会合を持ったとロイターが報じた。同日、FRBのウォーシュ議長も、AIを使った金融システムへの攻撃リスクに中央銀行として「警戒している」と述べた。</p></div><div class="sec"><h2>要因（背景）</h2><p>大統領によるAIハッキング対策の会合、FRB議長によるAI攻撃リスクへの言及</p></div></div><div class="foot"><span>出典: <a href="https://www.reuters.com/world/us/trump-meets-with-ai-advisers-corporate-executives-about-ai-powered-hacks-2026-12-09/" target="_blank" rel="noopener">Reuters</a>（2026-12-10）　2026-12-10</span><span>7 / 9</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（2/2）</span></div><h1>トランプ大統領、AIを使ったハッキングについてAI顧問・企業幹部と会合</h1><div class="c"><div class="sec"><h2>影響</h2><p>米国の金融機関と重要インフラ事業者のセキュリティ・リスク管理部門が、AIを使った攻撃への備えを当局から問われる立場になる。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>金融機関、重要インフラ事業者、セキュリティベンダー</td></tr><tr><th>変化のメカニズム</th><td>政権と中央銀行が同時にAI攻撃を問題視したことで、監督当局による検査項目や業界ガイドラインにAI攻撃対策が加わる流れが強まる</td></tr><tr><th>日本企業への影響</th><td>米国拠点を持つ国内金融機関や、米国市場と取引する企業は、米国当局の要求水準に合わせたAI攻撃対策を求められる可能性が高い</td></tr><tr><th>時間軸</th><td>中期（6か月〜1年で監督方針や指針に反映）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>金融機関のサイバーセキュリティ部門が、AIによる攻撃を想定した侵入テストとインシデント対応訓練を年次計画に組み込むと、当局から求められる前に防御水準の説明材料を整えられる。</p></div></div><div class="foot"><span>出典: <a href="https://www.reuters.com/world/us/trump-meets-with-ai-advisers-corporate-executives-about-ai-powered-hacks-2026-12-09/" target="_blank" rel="noopener">Reuters</a>（2026-12-10）　2026-12-10</span><span>8 / 9</span></div></section>
+<section class="slide"><div class="top"><span class="badge">SUMMARY</span></div><h1>本日の3件はいずれもインパクト High</h1><div class="c"><table class="mx"><colgroup><col style="width:56px"><col style="width:400px"><col><col style="width:136px"></colgroup><tr><th>No.</th><th>出来事</th><th>影響を受ける業界・機能</th><th>時間軸</th></tr><tr><td class="n">01</td><td class="t">Nvidia、フアンCEOの基本給を1ドルに　当局調査の範囲拡大も開示</td><td>AIインフラ調達部門、クラウド事業者、Nvidia株を保有する機関投資家</td><td>短期</td></tr><tr><td class="n">02</td><td class="t">Google、仕事向けAIエージェント「Gemini agent」を全世界で提供開始</td><td>Workspace導入企業の業務部門・情報システム部門、業務自動化SaaSベンダー</td><td>短期</td></tr><tr><td class="n">03</td><td class="t">トランプ大統領、AIを使ったハッキングについてAI顧問・企業幹部と会合</td><td>金融機関、重要インフラ事業者、セキュリティベンダー</td><td>中期</td></tr></table></div><div class="foot"><span>AI Top Pick　2026-12-10</span><span>9 / 9</span></div></section>
+<div class="pager"><button id="prev" aria-label="前へ">←</button><button id="next" aria-label="次へ">→</button></div>
+<script>
+(function(){var s=[].slice.call(document.querySelectorAll('.slide')),i=0,n=s.length;
+function fit(){s.forEach(function(e){var c=e.querySelector('.c'),f=30,h=300,p=e.querySelector('.pic');if(e.classList.contains('cover'))f=28;
+function set(){e.style.setProperty('--fs',f+'px');if(p)p.style.height=h+'px'}function over(){return c.scrollHeight>c.clientHeight+1}set();
+while(over()&&f>26){f--;set()}while(over()&&p&&h>200){h-=20;set()}while(over()&&f>22){f--;set()}})}
+function k(){var v=Math.min(innerWidth/1080,innerHeight/1080);document.documentElement.style.setProperty('--k',v)}
+function show(j){i=Math.max(0,Math.min(n-1,j));s.forEach(function(e,x){e.classList.toggle('on',x===i)});
+if(history.replaceState)history.replaceState(null,'','#'+(i+1))}
+function go(d){show(i+d)}
+function hash(){var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1)}
+addEventListener('resize',k);k();fit();addEventListener('load',fit);hash();addEventListener('hashchange',hash);
+addEventListener('keydown',function(e){var c=e.key;
+if(c==='ArrowRight'||c==='PageDown'||c===' ')go(1);else if(c==='ArrowLeft'||c==='PageUp')go(-1);
+else if(c==='Home')show(0);else if(c==='End')show(n-1)});
+addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();show(parseInt(g.getAttribute('data-go'),10)-1);return}
+if(e.target.closest('a,button'))return;go(e.clientX<innerWidth*0.3?-1:1)});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+document.getElementById('prev').onclick=function(){go(-1)};document.getElementById('next').onclick=function(){go(1)};
+})();
+</script>
+</body></html>
