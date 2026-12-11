@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026-12-11 AI ニュース Top Pick</title>
+<script>document.documentElement.className='js'</script>
+<style>
+:root{--ink:#0c0a09;--body:#33302e;--muted:#6b655e;--hair:#e7e5e4;--strong:#f0efed;--canvas:#f5f5f5;--pill:#292524;
+--mint:#a7e5d3;--peach:#f4c5a8;--lav:#c8b8e0;--sky:#a8c8e8;
+--serif:"EB Garamond","Hiragino Mincho ProN","Yu Mincho",Georgia,"Times New Roman",serif;
+--sans:Inter,"Hiragino Sans","Yu Gothic Medium","Yu Gothic","Meiryo","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);letter-spacing:.15px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
+.slide{--fs:26px;position:relative;width:1080px;height:1080px;background:#fff;overflow:hidden;padding:36px 52px 0;display:flex;flex-direction:column;page-break-after:always}
+.slide::before{content:"";position:absolute;right:-140px;top:-170px;width:420px;height:420px;border-radius:50%;
+background:radial-gradient(circle at 40% 40%,var(--peach),var(--lav) 55%,rgba(200,184,224,0) 72%);opacity:.3;pointer-events:none}
+.slide>*{position:relative}
+.top{display:flex;gap:14px;align-items:center;flex:0 0 auto;font-size:22px}
+.badge{display:inline-block;background:var(--strong);font-size:22px;font-weight:600;padding:3px 16px;border-radius:9999px}
+.top .no{margin-left:auto;font-family:var(--serif);font-size:26px;color:var(--muted)}
+.slide h1{margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.3;flex:0 0 auto;word-break:auto-phrase}
+.slide h1.long{font-size:34px}
+.c{flex:1;min-height:0;margin:20px 0 0;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.c>*{flex:0 0 auto}
+.fg{margin:0}
+.pic{position:relative;width:100%;height:300px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 30% 30%,var(--peach),var(--lav) 55%,var(--sky) 100%)}
+.pic .ico{opacity:.55}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.fg figcaption{margin-top:4px;font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{border-top:2px solid var(--ink);padding-top:10px}
+.sec h2{margin:0 0 6px;font-size:24px;font-weight:700}
+.sec p{margin:0;font-size:var(--fs);line-height:1.5;color:var(--body)}
+.sec.hi{border:0;background:var(--pill);padding:12px 22px 14px}
+.sec.hi h2{color:var(--mint)}
+.sec.hi p{color:#fff}
+.slide table{border-collapse:collapse;width:100%;table-layout:fixed}
+.slide th,.slide td{text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--hair)}
+.slide table.bi th{width:220px;background:var(--strong);padding:8px 12px;font-size:22px;line-height:1.45;border-bottom:3px solid #fff}
+.slide table.bi td{padding:8px 0 8px 18px;font-size:var(--fs);line-height:1.4;color:var(--body)}
+.slide table.mx th{font-size:22px;border-bottom:2px solid var(--ink);padding:0 12px 8px 0}
+.slide table.mx td{font-size:24px;line-height:1.45;padding:12px 14px 12px 0;color:var(--body)}
+.slide table.mx td.t{color:var(--ink);font-weight:600}
+.slide table.mx td.n{font-family:var(--serif);color:var(--muted);font-size:28px}
+.meter{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.meter svg{width:90px;height:21px}
+.foot{flex:0 0 auto;display:flex;justify-content:space-between;gap:20px;margin:14px 0 0;padding:10px 150px 16px 0;border-top:1px solid var(--hair);font-size:22px;color:var(--muted)}
+.foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{background:#fafafa}
+.cover::before{right:auto;left:200px;top:-60px;width:720px;height:720px;opacity:.45;
+background:radial-gradient(circle at 35% 35%,var(--mint),var(--sky) 38%,var(--lav) 62%,rgba(200,184,224,0) 74%)}
+.cover .meta{font-size:24px;font-weight:600;color:var(--body)}
+.slide.cover h1{font-size:60px;font-weight:300;margin-top:4px}
+.cover .c{gap:12px}
+.cc{display:grid;grid-template-columns:64px 1fr;gap:12px;background:rgba(255,255,255,.86);border:1px solid var(--hair);padding:12px 20px;text-decoration:none}
+.cc .n{font-family:var(--serif);font-size:36px;line-height:1.2;color:var(--muted)}
+.cc .h{display:block;font-size:var(--fs);font-weight:600;line-height:1.4;word-break:auto-phrase}
+.cc .m{display:block;font-size:22px;color:var(--muted);margin-top:2px}
+.pager{position:fixed;right:8px;bottom:6px;display:flex;gap:6px;z-index:9}
+.pager button{border:0;background:var(--pill);color:#fff;width:32px;height:32px;font-size:15px;cursor:pointer}
+@media screen{
+.js body{overflow:hidden}
+.js .slide{visibility:hidden;position:absolute;left:50%;top:50%;margin:-540px 0 0 -540px;transform:scale(var(--k,1));transform-origin:center}
+.js .slide.on{visibility:visible}
+}
+@page{size:1080px 1080px;margin:0}
+@media print{
+html,body{background:#fff}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{margin:0;break-after:page}
+.pager{display:none}
+}
+</style></head><body>
+<section class="slide cover"><div class="top"><span class="meta">2026-12-11　AI TOP PICK 3 件</span></div><h1>今日のAIを1枚で</h1><div class="c"><a class="cc" href="#2" data-go="2"><span class="n">01</span><span><span class="h">ジェンスン・フアン氏、チップ密輸対策としてNvidiaがAIクラウドシステムの「所有権を保持する」と表明</span><span class="m">規制・政策・倫理　The Verge</span></span></a><a class="cc" href="#4" data-go="4"><span class="n">02</span><span><span class="h">Anthropic、常時稼働AI「Claude Duet」を一般提供開始し日本でも利用可能に</span><span class="m">エージェント・自動化　Impress Watch</span></span></a><a class="cc" href="#6" data-go="6"><span class="n">03</span><span><span class="h">Anthropic：2028年にもAIが人間の能力を超える可能性</span><span class="m">研究・論文　RTE.ie</span></span></a></div><div class="foot"><span>AI Top Pick　2026-12-11</span><span>1 / 8</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（1/2）</span></div><h1 class="long">ジェンスン・フアン氏、チップ密輸対策としてNvidiaがAIクラウドシステムの「所有権を保持する」と表明</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/gettyimages-2308605474.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.738933841028%2C100%2C78.522132317944&amp;w=1200" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: The Verge（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>NvidiaのCEOであるジェンスン・フアン氏は、チップ密輸への懸念に対応するため、地域クラウドプロバイダーに供給するコンピュータシステムの所有権をNvidiaが維持する新しいコンプライアンス方針を明らかにしました。これは下院情報委員会の非公開ヒアリング向けに準備された発言で言及されました。</p></div><div class="sec"><h2>要因（背景）</h2><p>チップ密輸に対する懸念への対応および米下院情報委員会での非公開ヒアリングに向けた準備として、Nvidiaが新しいコンプライアンス方針を導入することになったため。</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing" target="_blank" rel="noopener">The Verge</a>（2026-12-10）　2026-12-11</span><span>2 / 8</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（2/2）</span></div><h1 class="long">ジェンスン・フアン氏、チップ密輸対策としてNvidiaがAIクラウドシステムの「所有権を保持する」と表明</h1><div class="c"><div class="sec"><h2>影響</h2><p>AIインフラの主要サプライヤーであるNvidiaがハードウェアの所有権保持という新たな供給モデルを導入するため、クラウド事業者全体の調達・ビジネスモデルに直接的な影響を与える。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>地域AIクラウド事業者およびデータセンター運営企業のインフラ調達部門</td></tr><tr><th>変化のメカニズム</th><td>Nvidiaがコンピュータシステムの所有権を手放さず維持することで、流通経路の統制と不正な密輸を防ぐ仕組みに変わるため。</td></tr><tr><th>日本企業への影響</th><td>国内の地方・地域型クラウドベンダーやAIインフラ提供企業におけるGPU調達・提供スキームの見直しが必要になると推察される。</td></tr><tr><th>時間軸</th><td>中期（サプライチェーン管理や契約形態の変更に数ヶ月〜1年程度要すると推察されるため）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>AIクラウド事業者や地域データセンター運営企業は、Nvidia製ハードウェアの調達・運用モデルが従来の所有型からサービス・管理型へとシフトする可能性に備える必要がある。</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing" target="_blank" rel="noopener">The Verge</a>（2026-12-10）　2026-12-11</span><span>3 / 8</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">エージェント・自動化</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（1/2）</span></div><h1>Anthropic、常時稼働AI「Claude Duet」を一般提供開始し日本でも利用可能に</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://www.watch.impress.co.jp/img/ipw/list/2164/081/cd01.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: Impress Watch（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>Anthropicは、メールやカレンダーを確認し指示を待たずに自律的に業務を進めるAIエージェント「Claude Duet」の一般提供を日本を含む150カ国以上で開始しました。</p></div><div class="sec"><h2>要因（背景）</h2><p>研究プレビュー期間を経て、AnthropicがClaude Duetの提供地域を150カ国以上に拡大し、待機リストを廃止したため。</p></div></div><div class="foot"><span>出典: <a href="https://www.watch.impress.co.jp/docs/news/2164081.html" target="_blank" rel="noopener">Impress Watch</a>（2026-12-11）　2026-12-11</span><span>4 / 8</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">エージェント・自動化</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（2/2）</span></div><h1>Anthropic、常時稼働AI「Claude Duet」を一般提供開始し日本でも利用可能に</h1><div class="c"><div class="sec"><h2>影響</h2><p>自律型エージェントサービスが一般ユーザー・企業に向けて本格展開され、ナレッジワーカーの日常業務の進め方を根底から変える可能性があるため。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>全業界のホワイトカラー職種およびバックオフィス部門</td></tr><tr><th>変化のメカニズム</th><td>指示待ち型から常時稼働・自律型のAIエージェントに業務遂行が移行することで、タスク処理の自動化範囲が飛躍的に広がるため。</td></tr><tr><th>日本企業への影響</th><td>国内企業の事務・管理部門におけるルーティンワークの省人化と業務プロセスの再設計が急務になると推察される。</td></tr><tr><th>時間軸</th><td>短期（一般提供開始により数ヶ月以内に導入検討・検証が加速すると推察されるため）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>ホワイトカラー業務において、メール確認やスケジュール調整などの定常業務を自律型AIエージェントに常時代行させ、生産性を大幅に引き上げる。</p></div></div><div class="foot"><span>出典: <a href="https://www.watch.impress.co.jp/docs/news/2164081.html" target="_blank" rel="noopener">Impress Watch</a>（2026-12-11）　2026-12-11</span><span>5 / 8</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">研究・論文</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（1/2）</span></div><h1>Anthropic：2028年にもAIが人間の能力を超える可能性</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://www.rte.ie/images/00255f64-1600.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: RTE.ie（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>高度なAIモデルのさらなる自律的な開発が進むことにより、2028年にも人工知能が人間の能力を大幅に超越する可能性があるとの見解をAnthropicが示しました。</p></div><div class="sec"><h2>要因（背景）</h2><p>高度なAIモデルの開発がますます自律的に行われるようになっている技術的進展の加速を背景として、Anthropicが予測を示したため。</p></div></div><div class="foot"><span>出典: <a href="https://www.rte.ie/news/2026/1211/1602542-anthropic-ai/" target="_blank" rel="noopener">RTE.ie</a>（2026-12-11）　2026-12-11</span><span>6 / 8</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">研究・論文</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（2/2）</span></div><h1>Anthropic：2028年にもAIが人間の能力を超える可能性</h1><div class="c"><div class="sec"><h2>影響</h2><p>主要AIラボのトップ企業がAGI到達の時期と影響について具体的な予測を示したことで、企業の長期戦略や社会全体の技術受容に大きなインパクトを与えるため。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>全産業の中長期事業戦略部門、およびIT・R&amp;D部門</td></tr><tr><th>変化のメカニズム</th><td>自律的なAIモデルの高度化が急速に進むことで、人間の能力超越が想定よりも早期に実現し、産業構造の変革スピードが跳ね上がるため。</td></tr><tr><th>日本企業への影響</th><td>国内企業のDXやAI活用計画において、数年単位での劇的な自動化・自律化を見据えた経営戦略の再構築が求められると推察される。</td></tr><tr><th>時間軸</th><td>長期（2028年という数年後のタイムラインを見据え、今からの布石が必要となるため）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>企業は、中長期の事業計画や技術ロードマップにおいて、AGI（汎用人工知能）の到来を前提とした組織変革や自動化戦略を前倒しで検討する。</p></div></div><div class="foot"><span>出典: <a href="https://www.rte.ie/news/2026/1211/1602542-anthropic-ai/" target="_blank" rel="noopener">RTE.ie</a>（2026-12-11）　2026-12-11</span><span>7 / 8</span></div></section>
+<section class="slide"><div class="top"><span class="badge">SUMMARY</span></div><h1>本日の3件はいずれもインパクト High</h1><div class="c"><table class="mx"><colgroup><col style="width:56px"><col style="width:400px"><col><col style="width:136px"></colgroup><tr><th>No.</th><th>出来事</th><th>影響を受ける業界・機能</th><th>時間軸</th></tr><tr><td class="n">01</td><td class="t">ジェンスン・フアン氏、チップ密輸対策としてNvidiaがAIクラウドシステムの「所有権を保持する」と表明</td><td>地域AIクラウド事業者およびデータセンター運営企業のインフラ調達部門</td><td>中期</td></tr><tr><td class="n">02</td><td class="t">Anthropic、常時稼働AI「Claude Duet」を一般提供開始し日本でも利用可能に</td><td>全業界のホワイトカラー職種およびバックオフィス部門</td><td>短期</td></tr><tr><td class="n">03</td><td class="t">Anthropic：2028年にもAIが人間の能力を超える可能性</td><td>全産業の中長期事業戦略部門、およびIT・R&amp;D部門</td><td>長期</td></tr></table></div><div class="foot"><span>AI Top Pick　2026-12-11</span><span>8 / 8</span></div></section>
+<div class="pager"><button id="prev" aria-label="前へ">←</button><button id="next" aria-label="次へ">→</button></div>
+<script>
+(function(){var s=[].slice.call(document.querySelectorAll('.slide')),i=0,n=s.length;
+function fit(){s.forEach(function(e){var c=e.querySelector('.c'),f=30,h=300,p=e.querySelector('.pic');if(e.classList.contains('cover'))f=28;
+function set(){e.style.setProperty('--fs',f+'px');if(p)p.style.height=h+'px'}function over(){return c.scrollHeight>c.clientHeight+1}set();
+while(over()&&f>26){f--;set()}while(over()&&p&&h>200){h-=20;set()}while(over()&&f>22){f--;set()}})}
+function k(){var v=Math.min(innerWidth/1080,innerHeight/1080);document.documentElement.style.setProperty('--k',v)}
+function show(j){i=Math.max(0,Math.min(n-1,j));s.forEach(function(e,x){e.classList.toggle('on',x===i)});
+if(history.replaceState)history.replaceState(null,'','#'+(i+1))}
+function go(d){show(i+d)}
+function hash(){var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1)}
+addEventListener('resize',k);k();fit();addEventListener('load',fit);hash();addEventListener('hashchange',hash);
+addEventListener('keydown',function(e){var c=e.key;
+if(c==='ArrowRight'||c==='PageDown'||c===' ')go(1);else if(c==='ArrowLeft'||c==='PageUp')go(-1);
+else if(c==='Home')show(0);else if(c==='End')show(n-1)});
+addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();show(parseInt(g.getAttribute('data-go'),10)-1);return}
+if(e.target.closest('a,button'))return;go(e.clientX<innerWidth*0.3?-1:1)});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+document.getElementById('prev').onclick=function(){go(-1)};document.getElementById('next').onclick=function(){go(1)};
+})();
+</script>
+</body></html>
