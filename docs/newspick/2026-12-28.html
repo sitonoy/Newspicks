@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026-12-28 AI ニュース Top Pick</title>
+<script>document.documentElement.className='js'</script>
+<style>
+:root{--ink:#0c0a09;--body:#33302e;--muted:#6b655e;--hair:#e7e5e4;--strong:#f0efed;--canvas:#f5f5f5;--pill:#292524;
+--mint:#a7e5d3;--peach:#f4c5a8;--lav:#c8b8e0;--sky:#a8c8e8;
+--serif:"EB Garamond","Hiragino Mincho ProN","Yu Mincho",Georgia,"Times New Roman",serif;
+--sans:Inter,"Hiragino Sans","Yu Gothic Medium","Yu Gothic","Meiryo","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);letter-spacing:.15px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
+.slide{--fs:26px;position:relative;width:1080px;height:1080px;background:#fff;overflow:hidden;padding:36px 52px 0;display:flex;flex-direction:column;page-break-after:always}
+.slide::before{content:"";position:absolute;right:-140px;top:-170px;width:420px;height:420px;border-radius:50%;
+background:radial-gradient(circle at 40% 40%,var(--peach),var(--lav) 55%,rgba(200,184,224,0) 72%);opacity:.3;pointer-events:none}
+.slide>*{position:relative}
+.top{display:flex;gap:14px;align-items:center;flex:0 0 auto;font-size:22px}
+.badge{display:inline-block;background:var(--strong);font-size:22px;font-weight:600;padding:3px 16px;border-radius:9999px}
+.top .no{margin-left:auto;font-family:var(--serif);font-size:26px;color:var(--muted)}
+.slide h1{margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.3;flex:0 0 auto;word-break:auto-phrase}
+.slide h1.long{font-size:34px}
+.c{flex:1;min-height:0;margin:20px 0 0;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.c>*{flex:0 0 auto}
+.fg{margin:0}
+.pic{position:relative;width:100%;height:300px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 30% 30%,var(--peach),var(--lav) 55%,var(--sky) 100%)}
+.pic .ico{opacity:.55}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.fg figcaption{margin-top:4px;font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{border-top:2px solid var(--ink);padding-top:10px}
+.sec h2{margin:0 0 6px;font-size:24px;font-weight:700}
+.sec p{margin:0;font-size:var(--fs);line-height:1.5;color:var(--body)}
+.sec.hi{border:0;background:var(--pill);padding:12px 22px 14px}
+.sec.hi h2{color:var(--mint)}
+.sec.hi p{color:#fff}
+.slide table{border-collapse:collapse;width:100%;table-layout:fixed}
+.slide th,.slide td{text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--hair)}
+.slide table.bi th{width:220px;background:var(--strong);padding:8px 12px;font-size:22px;line-height:1.45;border-bottom:3px solid #fff}
+.slide table.bi td{padding:8px 0 8px 18px;font-size:var(--fs);line-height:1.4;color:var(--body)}
+.slide table.mx th{font-size:22px;border-bottom:2px solid var(--ink);padding:0 12px 8px 0}
+.slide table.mx td{font-size:24px;line-height:1.45;padding:12px 14px 12px 0;color:var(--body)}
+.slide table.mx td.t{color:var(--ink);font-weight:600}
+.slide table.mx td.n{font-family:var(--serif);color:var(--muted);font-size:28px}
+.meter{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.meter svg{width:90px;height:21px}
+.foot{flex:0 0 auto;display:flex;justify-content:space-between;gap:20px;margin:14px 0 0;padding:10px 150px 16px 0;border-top:1px solid var(--hair);font-size:22px;color:var(--muted)}
+.foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{background:#fafafa}
+.cover::before{right:auto;left:200px;top:-60px;width:720px;height:720px;opacity:.45;
+background:radial-gradient(circle at 35% 35%,var(--mint),var(--sky) 38%,var(--lav) 62%,rgba(200,184,224,0) 74%)}
+.cover .meta{font-size:24px;font-weight:600;color:var(--body)}
+.slide.cover h1{font-size:60px;font-weight:300;margin-top:4px}
+.cover .c{gap:12px}
+.cc{display:grid;grid-template-columns:64px 1fr;gap:12px;background:rgba(255,255,255,.86);border:1px solid var(--hair);padding:12px 20px;text-decoration:none}
+.cc .n{font-family:var(--serif);font-size:36px;line-height:1.2;color:var(--muted)}
+.cc .h{display:block;font-size:var(--fs);font-weight:600;line-height:1.4;word-break:auto-phrase}
+.cc .m{display:block;font-size:22px;color:var(--muted);margin-top:2px}
+.pager{position:fixed;right:8px;bottom:6px;display:flex;gap:6px;z-index:9}
+.pager button{border:0;background:var(--pill);color:#fff;width:32px;height:32px;font-size:15px;cursor:pointer}
+@media screen{
+.js body{overflow:hidden}
+.js .slide{visibility:hidden;position:absolute;left:50%;top:50%;margin:-540px 0 0 -540px;transform:scale(var(--k,1));transform-origin:center}
+.js .slide.on{visibility:visible}
+}
+@page{size:1080px 1080px;margin:0}
+@media print{
+html,body{background:#fff}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{margin:0;break-after:page}
+.pager{display:none}
+}
+</style></head><body>
+<section class="slide cover"><div class="top"><span class="meta">2026-12-28　AI TOP PICK 4 件</span></div><h1>今日のAIを1枚で</h1><div class="c"><a class="cc" href="#2" data-go="2"><span class="n">01</span><span><span class="h">ラピダスがNVIDIAと挑む「世界で最も速い半導体製造」の構想</span><span class="m">ビジネス・投資　ITmedia �r�W�l�X�I�����C��</span></span></a><a class="cc" href="#4" data-go="4"><span class="n">02</span><span><span class="h">米下院、NVIDIA公聴会を受けAI輸出規制強化法案を可決</span><span class="m">規制・政策・倫理　WHEC.com</span></span></a><a class="cc" href="#6" data-go="6"><span class="n">03</span><span><span class="h">Nvidiaがプロファイル変更：本格的なAI開発とアクセラレータのレンタル事業へ</span><span class="m">LLM・基盤モデル　iXBT.com</span></span></a><a class="cc" href="#8" data-go="8"><span class="n">04</span><span><span class="h">トランプ氏、AIチップ輸出規制法案に署名せずとも成立の見込みを表明</span><span class="m">規制・政策・倫理　PBS News</span></span></a></div><div class="foot"><span>AI Top Pick　2026-12-28</span><span>1 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">ビジネス・投資</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（1/2）</span></div><h1>ラピダスがNVIDIAと挑む「世界で最も速い半導体製造」の構想</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://image.itmedia.co.jp/business/articles/2612/28/cover_news044.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: ITmedia �r�W�l�X�I�����C��（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>最先端半導体の量産を目指すラピダスが、新戦略「Rapidus CORE」と仮想工場構想「Rapidus DREAM」を発表した。NVIDIAとの連携や完成品に近い600ミリ角の採用などを通じて、高速な半導体製造の実現を目指す。</p></div><div class="sec"><h2>要因（背景）</h2><p>最先端半導体の量産を目指すラピダスが新戦略「Rapidus CORE」と仮想工場構想「Rapidus DREAM」を発表し、NVIDIAとの連携を打ち出したことによる。</p></div></div><div class="foot"><span>出典: <a href="https://www.itmedia.co.jp/business/articles/2612/28/news044.html" target="_blank" rel="noopener">ITmedia �r�W�l�X�I�����C��</a>（2026-12-28）　2026-12-28</span><span>2 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">ビジネス・投資</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（2/2）</span></div><h1>ラピダスがNVIDIAと挑む「世界で最も速い半導体製造」の構想</h1><div class="c"><div class="sec"><h2>影響</h2><p>国内半導体製造のサプライチェーンとAIハードウェア調達の将来に直接的な影響を与えるため。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>国内半導体製造業およびハードウェア調達担当部門</td></tr><tr><th>変化のメカニズム</th><td>NVIDIAとの連携や新戦略により国内での最先端半導体製造体制が構築されることで影響が生じると推察される。</td></tr><tr><th>日本企業への影響</th><td>日本国内における半導体の調達力強化や関連産業の活性化に寄与すると推察される。</td></tr><tr><th>時間軸</th><td>中長期。製造基盤の確立と量産化には時間を要するため。</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>国内の製造業や半導体関連企業がラピダスの新戦略にサプライチェーンや製造プロセスを適合させることで、最先端AI半導体の国内調達力強化とコスト削減が期待できる。</p></div></div><div class="foot"><span>出典: <a href="https://www.itmedia.co.jp/business/articles/2612/28/news044.html" target="_blank" rel="noopener">ITmedia �r�W�l�X�I�����C��</a>（2026-12-28）　2026-12-28</span><span>3 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（1/2）</span></div><h1>米下院、NVIDIA公聴会を受けAI輸出規制強化法案を可決</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://www.whec.com/wp-content/uploads/apimg/2026/12/APTOPIX_Nvidia_Congress_Lutnick_2359_.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: WHEC.com（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>NVIDIAの技術の中国流出を防ぐため、米下院がAI輸出規制を強化する法案を331対0で可決した。議員らの期待の中で、法案は下院の最終予定日に通過した。</p></div><div class="sec"><h2>要因（背景）</h2><p>NVIDIAの技術の中国流出が問題視され、関連する公聴会が行われた後の最終日に下院で法案が可決されたことによる。</p></div></div><div class="foot"><span>出典: <a href="https://www.whec.com/ap-top-news/house-passes-bill-to-tighten-ai-export-controls-in-aftermath-of-nvidia-hearings/" target="_blank" rel="noopener">WHEC.com</a>（2026-12-27）　2026-12-28</span><span>4 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（2/2）</span></div><h1>米下院、NVIDIA公聴会を受けAI輸出規制強化法案を可決</h1><div class="c"><div class="sec"><h2>影響</h2><p>AI技術や半導体の国際的なサプライチェーンおよび輸出管理体制に直接的な制限を課すため。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>グローバル半導体メーカーおよび対中輸出に関わる貿易・IT企業</td></tr><tr><th>変化のメカニズム</th><td>輸出規制の厳格化により、中国市場向けの製品供給や技術移転に法的な制約が生じることで影響が生じる。</td></tr><tr><th>日本企業への影響</th><td>日本企業においても米国基準に準じた輸出管理やサプライチェーンの再構築が求められると推察される。</td></tr><tr><th>時間軸</th><td>短期。法案可決に伴い直ちにコンプライアンス対応が必要となるため。</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>グローバルに展開するハイテク企業や半導体輸出企業が、対中輸出やサプライチェーンの見直しを迅速に行うためのコンプライアンス体制強化に活用できる。</p></div></div><div class="foot"><span>出典: <a href="https://www.whec.com/ap-top-news/house-passes-bill-to-tighten-ai-export-controls-in-aftermath-of-nvidia-hearings/" target="_blank" rel="noopener">WHEC.com</a>（2026-12-27）　2026-12-28</span><span>5 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">LLM・基盤モデル</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（1/2）</span></div><h1>Nvidiaがプロファイル変更：本格的なAI開発とアクセラレータのレンタル事業へ</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://media.ixbt.com/1600x900/smart/jpeg/ixbt-images/1849009/media-59be167a2c1372a093d0e23b9384b8c0b17b7fc30c2c8e8030339980b3468cde.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: iXBT.com（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>Nvidiaがオープンなモデルを開発・公開する方針を示し、OpenAIやGoogle、Anthropicとは異なり独自の先端AI開発を進めるとともに、自社アクセラレータのレンタル事業を展開して本格的なAI開発企業へと移行する。</p></div><div class="sec"><h2>要因（背景）</h2><p>Nvidiaが従来のハードウェア供給から脱却し、独自のオープンモデル開発とアクセラレータのレンタル事業への参入を決定したことによる。</p></div></div><div class="foot"><span>出典: <a href="https://www.ixbt.com/news/2026/12/27/nvidia-meniaet-profil-kompaniia-stanet-polnocennym-razrabotcikom-ii-a-svoi-uskoriteli-budet-sdavat-v-arendu.html" target="_blank" rel="noopener">iXBT.com</a>（2026-12-27）　2026-12-28</span><span>6 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">LLM・基盤モデル</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（2/2）</span></div><h1>Nvidiaがプロファイル変更：本格的なAI開発とアクセラレータのレンタル事業へ</h1><div class="c"><div class="sec"><h2>影響</h2><p>AI基盤モデルの提供体制やクラウド・アクセラレータ市場の競争構造を根本から変えるため。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>AIモデル開発企業、クラウドサービス事業者、AIインフラ利用者</td></tr><tr><th>変化のメカニズム</th><td>Nvidiaがオープンモデル提供とレンタル事業に参入することで、モデルの選択肢が増加しインフラ調達コストが変動するため。</td></tr><tr><th>日本企業への影響</th><td>日本のAIスタートアップやSaaS事業者が、安価なインフラとオープンモデルを利用して開発を加速できると推察される。</td></tr><tr><th>時間軸</th><td>中期。事業転換とエコシステム浸透に一定の時間がかかるため。</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>AI開発企業やクラウドベンダーがNvidiaの提供するオープンモデルやレンタルアクセラレータを自社サービスに組み込むことで、インフラコストを抑制しつつ高精度なAI機能を実装できる。</p></div></div><div class="foot"><span>出典: <a href="https://www.ixbt.com/news/2026/12/27/nvidia-meniaet-profil-kompaniia-stanet-polnocennym-razrabotcikom-ii-a-svoi-uskoriteli-budet-sdavat-v-arendu.html" target="_blank" rel="noopener">iXBT.com</a>（2026-12-27）　2026-12-28</span><span>7 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.04（1/2）</span></div><h1>トランプ氏、AIチップ輸出規制法案に署名せずとも成立の見込みを表明</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2026-12-25T025408Z_98567756_RC2MEPAZD5X4_RTRMADP_3_USA-TRUMP-1024x683.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: PBS News（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>米国のAIレースにおける優位性を維持するための輸出規制法案について、中国が抗議する中、トランプ氏は自身が署名しなくても法案が成立する見込みであると述べている。</p></div><div class="sec"><h2>要因（背景）</h2><p>米国がグローバルの人工知能レースで優位を維持するための輸出規制法案に対し、中国が抗議している中での政治的発言と成立見込みによる。</p></div></div><div class="foot"><span>出典: <a href="https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him" target="_blank" rel="noopener">PBS News</a>（2026-12-27）　2026-12-28</span><span>8 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.04（2/2）</span></div><h1>トランプ氏、AIチップ輸出規制法案に署名せずとも成立の見込みを表明</h1><div class="c"><div class="sec"><h2>影響</h2><p>米国の対中AIチップ輸出規制の法制化とその政治的プロセスが、グローバルハイテク市場全体に決定的な影響を与えるため。</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>半導体製造・輸出関連企業およびハイテク産業全体のグローバルサプライチェーン</td></tr><tr><th>変化のメカニズム</th><td>大統領の署名なしでも輸出規制法案が成立することで、法的拘束力を伴った対中チップ輸出制限が確実になるため。</td></tr><tr><th>日本企業への影響</th><td>日本企業にとっても、米国の法制化に伴う半導体輸出管理や国際貿易ルールへの順守が不可欠になると推察される。</td></tr><tr><th>時間軸</th><td>短期。法案の成立とそれに伴う規制適用が間近に迫っているため。</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>国際的な半導体メーカーや輸出入企業が、米国の政権動向に左右されずに成立する輸出管理法制を見据え、中長期的なグローバル事業戦略を策定するために利用できる。</p></div></div><div class="foot"><span>出典: <a href="https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him" target="_blank" rel="noopener">PBS News</a>（2026-12-27）　2026-12-28</span><span>9 / 10</span></div></section>
+<section class="slide"><div class="top"><span class="badge">SUMMARY</span></div><h1>本日の4件はいずれもインパクト High</h1><div class="c"><table class="mx"><colgroup><col style="width:56px"><col style="width:400px"><col><col style="width:136px"></colgroup><tr><th>No.</th><th>出来事</th><th>影響を受ける業界・機能</th><th>時間軸</th></tr><tr><td class="n">01</td><td class="t">ラピダスがNVIDIAと挑む「世界で最も速い半導体製造」の構想</td><td>国内半導体製造業およびハードウェア調達担当部門</td><td>長期</td></tr><tr><td class="n">02</td><td class="t">米下院、NVIDIA公聴会を受けAI輸出規制強化法案を可決</td><td>グローバル半導体メーカーおよび対中輸出に関わる貿易・IT企業</td><td>短期</td></tr><tr><td class="n">03</td><td class="t">Nvidiaがプロファイル変更：本格的なAI開発とアクセラレータのレンタル事業へ</td><td>AIモデル開発企業、クラウドサービス事業者、AIインフラ利用者</td><td>中期</td></tr><tr><td class="n">04</td><td class="t">トランプ氏、AIチップ輸出規制法案に署名せずとも成立の見込みを表明</td><td>半導体製造・輸出関連企業およびハイテク産業全体のグローバルサプライチェーン</td><td>短期</td></tr></table></div><div class="foot"><span>AI Top Pick　2026-12-28</span><span>10 / 10</span></div></section>
+<div class="pager"><button id="prev" aria-label="前へ">←</button><button id="next" aria-label="次へ">→</button></div>
+<script>
+(function(){var s=[].slice.call(document.querySelectorAll('.slide')),i=0,n=s.length;
+function fit(){s.forEach(function(e){var c=e.querySelector('.c'),f=30,h=300,p=e.querySelector('.pic');if(e.classList.contains('cover'))f=28;
+function set(){e.style.setProperty('--fs',f+'px');if(p)p.style.height=h+'px'}function over(){return c.scrollHeight>c.clientHeight+1}set();
+while(over()&&f>26){f--;set()}while(over()&&p&&h>200){h-=20;set()}while(over()&&f>22){f--;set()}})}
+function k(){var v=Math.min(innerWidth/1080,innerHeight/1080);document.documentElement.style.setProperty('--k',v)}
+function show(j){i=Math.max(0,Math.min(n-1,j));s.forEach(function(e,x){e.classList.toggle('on',x===i)});
+if(history.replaceState)history.replaceState(null,'','#'+(i+1))}
+function go(d){show(i+d)}
+function hash(){var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1)}
+addEventListener('resize',k);k();fit();addEventListener('load',fit);hash();addEventListener('hashchange',hash);
+addEventListener('keydown',function(e){var c=e.key;
+if(c==='ArrowRight'||c==='PageDown'||c===' ')go(1);else if(c==='ArrowLeft'||c==='PageUp')go(-1);
+else if(c==='Home')show(0);else if(c==='End')show(n-1)});
+addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();show(parseInt(g.getAttribute('data-go'),10)-1);return}
+if(e.target.closest('a,button'))return;go(e.clientX<innerWidth*0.3?-1:1)});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+document.getElementById('prev').onclick=function(){go(-1)};document.getElementById('next').onclick=function(){go(1)};
+})();
+</script>
+</body></html>
