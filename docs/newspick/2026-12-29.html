@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026-12-29 AI ニュース Top Pick</title>
+<script>document.documentElement.className='js'</script>
+<style>
+:root{--ink:#0c0a09;--body:#33302e;--muted:#6b655e;--hair:#e7e5e4;--strong:#f0efed;--canvas:#f5f5f5;--pill:#292524;
+--mint:#a7e5d3;--peach:#f4c5a8;--lav:#c8b8e0;--sky:#a8c8e8;
+--serif:"EB Garamond","Hiragino Mincho ProN","Yu Mincho",Georgia,"Times New Roman",serif;
+--sans:Inter,"Hiragino Sans","Yu Gothic Medium","Yu Gothic","Meiryo","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);letter-spacing:.15px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
+.slide{--fs:26px;position:relative;width:1080px;height:1080px;background:#fff;overflow:hidden;padding:36px 52px 0;display:flex;flex-direction:column;page-break-after:always}
+.slide::before{content:"";position:absolute;right:-140px;top:-170px;width:420px;height:420px;border-radius:50%;
+background:radial-gradient(circle at 40% 40%,var(--peach),var(--lav) 55%,rgba(200,184,224,0) 72%);opacity:.3;pointer-events:none}
+.slide>*{position:relative}
+.top{display:flex;gap:14px;align-items:center;flex:0 0 auto;font-size:22px}
+.badge{display:inline-block;background:var(--strong);font-size:22px;font-weight:600;padding:3px 16px;border-radius:9999px}
+.top .no{margin-left:auto;font-family:var(--serif);font-size:26px;color:var(--muted)}
+.slide h1{margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.3;flex:0 0 auto;word-break:auto-phrase}
+.slide h1.long{font-size:34px}
+.c{flex:1;min-height:0;margin:20px 0 0;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.c>*{flex:0 0 auto}
+.fg{margin:0}
+.pic{position:relative;width:100%;height:300px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 30% 30%,var(--peach),var(--lav) 55%,var(--sky) 100%)}
+.pic .ico{opacity:.55}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.fg figcaption{margin-top:4px;font-size:22px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{border-top:2px solid var(--ink);padding-top:10px}
+.sec h2{margin:0 0 6px;font-size:24px;font-weight:700}
+.sec p{margin:0;font-size:var(--fs);line-height:1.5;color:var(--body)}
+.sec.hi{border:0;background:var(--pill);padding:12px 22px 14px}
+.sec.hi h2{color:var(--mint)}
+.sec.hi p{color:#fff}
+.slide table{border-collapse:collapse;width:100%;table-layout:fixed}
+.slide th,.slide td{text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--hair)}
+.slide table.bi th{width:220px;background:var(--strong);padding:8px 12px;font-size:22px;line-height:1.45;border-bottom:3px solid #fff}
+.slide table.bi td{padding:8px 0 8px 18px;font-size:var(--fs);line-height:1.4;color:var(--body)}
+.slide table.mx th{font-size:22px;border-bottom:2px solid var(--ink);padding:0 12px 8px 0}
+.slide table.mx td{font-size:24px;line-height:1.45;padding:12px 14px 12px 0;color:var(--body)}
+.slide table.mx td.t{color:var(--ink);font-weight:600}
+.slide table.mx td.n{font-family:var(--serif);color:var(--muted);font-size:28px}
+.meter{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.meter svg{width:90px;height:21px}
+.foot{flex:0 0 auto;display:flex;justify-content:space-between;gap:20px;margin:14px 0 0;padding:10px 150px 16px 0;border-top:1px solid var(--hair);font-size:22px;color:var(--muted)}
+.foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{background:#fafafa}
+.cover::before{right:auto;left:200px;top:-60px;width:720px;height:720px;opacity:.45;
+background:radial-gradient(circle at 35% 35%,var(--mint),var(--sky) 38%,var(--lav) 62%,rgba(200,184,224,0) 74%)}
+.cover .meta{font-size:24px;font-weight:600;color:var(--body)}
+.slide.cover h1{font-size:60px;font-weight:300;margin-top:4px}
+.cover .c{gap:12px}
+.cc{display:grid;grid-template-columns:64px 1fr;gap:12px;background:rgba(255,255,255,.86);border:1px solid var(--hair);padding:12px 20px;text-decoration:none}
+.cc .n{font-family:var(--serif);font-size:36px;line-height:1.2;color:var(--muted)}
+.cc .h{display:block;font-size:var(--fs);font-weight:600;line-height:1.4;word-break:auto-phrase}
+.cc .m{display:block;font-size:22px;color:var(--muted);margin-top:2px}
+.pager{position:fixed;right:8px;bottom:6px;display:flex;gap:6px;z-index:9}
+.pager button{border:0;background:var(--pill);color:#fff;width:32px;height:32px;font-size:15px;cursor:pointer}
+@media screen{
+.js body{overflow:hidden}
+.js .slide{visibility:hidden;position:absolute;left:50%;top:50%;margin:-540px 0 0 -540px;transform:scale(var(--k,1));transform-origin:center}
+.js .slide.on{visibility:visible}
+}
+@page{size:1080px 1080px;margin:0}
+@media print{
+html,body{background:#fff}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{margin:0;break-after:page}
+.pager{display:none}
+}
+</style></head><body>
+<section class="slide cover"><div class="top"><span class="meta">2026-12-29　AI TOP PICK 4 件</span></div><h1>今日のAIを1枚で</h1><div class="c"><a class="cc" href="#2" data-go="2"><span class="n">01</span><span><span class="h">トランプ氏、厳格なAI輸出管理法案への署名を拒否するも成立を容認</span><span class="m">規制・政策・倫理　The Verge</span></span></a><a class="cc" href="#4" data-go="4"><span class="n">02</span><span><span class="h">Nvidiaの最大のリスク：顧客が競合になるとき</span><span class="m">ビジネス・投資　Seeking Alpha</span></span></a><a class="cc" href="#6" data-go="6"><span class="n">03</span><span><span class="h">「Claude」アプリに未公表の端末情報収集モジュール、Anthropicが削除・経緯説明</span><span class="m">規制・政策・倫理　ITmedia NEWS</span></span></a><a class="cc" href="#8" data-go="8"><span class="n">04</span><span><span class="h">OpenAI、2,478ページの原稿を公開：ミレニアム懸賞問題のブレークスルーを主張</span><span class="m">研究・論文　eu.36kr.com</span></span></a></div><div class="foot"><span>AI Top Pick　2026-12-29</span><span>1 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（1/2）</span></div><h1>トランプ氏、厳格なAI輸出管理法案への署名を拒否するも成立を容認</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/gettyimages-2310719563.jpg?quality=90&amp;strip=all&amp;crop=0%2C10.732984293194%2C100%2C78.534031413613&amp;w=1200" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: The Verge（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>ドナルド・トランプ大統領は、中国の高度AIチップへのアクセスを制限する輸出管理法案に署名しない意向を示したが、成立自体は容認すると述べた。トランプ氏は自身のTruth Socialへの投稿で、新法案を「誤った方針」であり、中国との関係に深刻な悪影響を与えると批判している。この動きを受け、Nvidiaなどの関連企業や株価に影響が及んでいる。</p></div><div class="sec"><h2>要因（背景）</h2><p>トランプ大統領が新法案を「誤った方針」としつつも署名を拒否し法案の成立を容認する意向を示したことによる。</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/ai-artificial-intelligence/1062867/trump-export-controls-modernization-act" target="_blank" rel="noopener">The Verge</a>（2026-12-28）　2026-12-29</span><span>2 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.01（2/2）</span></div><h1>トランプ氏、厳格なAI輸出管理法案への署名を拒否するも成立を容認</h1><div class="c"><div class="sec"><h2>影響</h2><p>AI半導体のサプライチェーンや中国市場に依存するハードウェアメーカーおよびテック企業の事業戦略に直接的な制限とコスト変動をもたらすため</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>半導体製造装置メーカーおよび中国市場向けにAIハードウェアを供給するテック企業の経営企画・調達部門</td></tr><tr><th>変化のメカニズム</th><td>輸出規制の法制化により中国向け出荷が制限され、該当企業の売上構成やサプライチェーンの再構築が強制されるため</td></tr><tr><th>日本企業への影響</th><td>日本の半導体製造装置メーカーや素材企業も対中輸出管理の動向や米中関係の変化による需要変動の影響を受けると推察される</td></tr><tr><th>時間軸</th><td>短期。法案の成立容認に伴い、直ちに調達および販売計画の見直しが必要となるため（60字以内）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>半導体関連企業や中国市場に依存するグローバル企業は、輸出規制法案の成立に伴うサプライチェーンや販売戦略の見直しが求められる。調達部門や海外事業部門は、調達先の多角化や規制対応のリスク管理を強化する必要がある。</p></div></div><div class="foot"><span>出典: <a href="https://www.theverge.com/ai-artificial-intelligence/1062867/trump-export-controls-modernization-act" target="_blank" rel="noopener">The Verge</a>（2026-12-28）　2026-12-29</span><span>3 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">ビジネス・投資</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（1/2）</span></div><h1>Nvidiaの最大のリスク：顧客が競合になるとき</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://static.seekingalpha.com/cdn/s3/uploads/getty_images/2258007909/image_2258007909.jpg?io=getty-c-og" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: Seeking Alpha（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>Nvidiaの弱点として、上位4社の顧客が fiscal 2027年第9か月間の売上の48%を占めている一方で、独自のAIチップを独自に開発していることが挙げられている。顧客が自社製チップへ移行することで、Nvidiaにとって最大の脅威となる可能性がある。この顧客の競合化は、半導体市場の勢力図に影響を与える要因となっている。</p></div><div class="sec"><h2>要因（背景）</h2><p>Nvidiaの上位4社の大口顧客が売上の48%を占める一方で、それぞれが独自のAIチップを開発しているという事業構造上の脆弱性による。</p></div></div><div class="foot"><span>出典: <a href="https://seekingalpha.com/article/4980664-nvidia-biggest-threat-when-customers-become-competitors-rating-upgrade" target="_blank" rel="noopener">Seeking Alpha</a>（2026-12-29）　2026-12-29</span><span>4 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">ビジネス・投資</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.02（2/2）</span></div><h1>Nvidiaの最大のリスク：顧客が競合になるとき</h1><div class="c"><div class="sec"><h2>影響</h2><p>AIチップ市場のトップシェアを誇るNvidiaの収益構造と、大口顧客の内製化によるエコシステムの勢力図を根底から変えるリスクがあるため</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>AIインフラを提供するハイパースケーラーおよび半導体業界の投資家・経営層</td></tr><tr><th>変化のメカニズム</th><td>大口顧客が独自チップの開発・導入を進めることでNvidiaへの依存度が低下し、価格交渉力や市場シェアが変動するため</td></tr><tr><th>日本企業への影響</th><td>日本のAIインフラ構築企業やデータセンター事業者も、調達先であるGPUメーカーの動向変化に伴い調達戦略の再考を迫られると推察される</td></tr><tr><th>時間軸</th><td>中期。顧客による独自チップの自社開発と移行には一定の検証・実装期間を要するため（60字以内）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>AIインフラを調達するクラウド事業者や大企業は、自社製チップの開発とサードパーティ製チップの調達バランスを見直し、ベンダーロックインのリスクを回避する戦略を立てる必要がある。</p></div></div><div class="foot"><span>出典: <a href="https://seekingalpha.com/article/4980664-nvidia-biggest-threat-when-customers-become-competitors-rating-upgrade" target="_blank" rel="noopener">Seeking Alpha</a>（2026-12-29）　2026-12-29</span><span>5 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（1/2）</span></div><h1>「Claude」アプリに未公表の端末情報収集モジュール、Anthropicが削除・経緯説明</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://www.itmedia.co.jp/news/article/ogp/2612/29/2000004472/10016189/2048" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: ITmedia NEWS（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>Anthropicは、「Claude」デスクトップアプリにおいて事前説明なしに端末情報を収集していたテストを終了し、関連コードを削除したバージョン20.3155.2を公開した。この機能はサービスの不正利用や転売を防ぐためのテスト目的であったが、ユーザーデータの無断収集として批判を浴びていた。同社はこの経緯を説明し、対応を急いでいる。</p></div><div class="sec"><h2>要因（背景）</h2><p>Claudeのデスクトップアプリに事前説明なしの端末情報収集モジュール（Umber Finch）が組み込まれ、ユーザーから強い反発を受けたことによる。</p></div></div><div class="foot"><span>出典: <a href="https://www.itmedia.co.jp/news/article/2612/29/2000004472/" target="_blank" rel="noopener">ITmedia NEWS</a>（2026-12-29）　2026-12-29</span><span>6 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">規制・政策・倫理</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.03（2/2）</span></div><h1>「Claude」アプリに未公表の端末情報収集モジュール、Anthropicが削除・経緯説明</h1><div class="c"><div class="sec"><h2>影響</h2><p>主要AIベンダーのプライバシー保護姿勢やセキュリティ信頼性に直結し、法人顧客の導入判断に重大な影響を与えるため</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>法人向けにAIデスクトップアプリを導入する企業のセキュリティ部門およびコンプライアンス担当者</td></tr><tr><th>変化のメカニズム</th><td>ベンダーによる未公表のデータ収集が発覚し信頼性が揺らぐことで、企業のAIツール採用基準や利用規約の精査が厳格化するため</td></tr><tr><th>日本企業への影響</th><td>日本の企業ユーザーにおいても、社内端末に導入するAIツールのセキュリティチェックや情報漏洩リスクの再評価が求められると推察される</td></tr><tr><th>時間軸</th><td>短期。信頼回復に向けたベンダーの対応や企業のポリシー見直しが直ちに発生するため（60字以内）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>AIクライアントアプリケーションを導入する企業のIT部門は、ベンダーのデータ収集ポリシーやセキュリティ仕様を定期的に監査し、社内情報の安全性を担保する必要がある。</p></div></div><div class="foot"><span>出典: <a href="https://www.itmedia.co.jp/news/article/2612/29/2000004472/" target="_blank" rel="noopener">ITmedia NEWS</a>（2026-12-29）　2026-12-29</span><span>7 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">研究・論文</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.04（1/2）</span></div><h1>OpenAI、2,478ページの原稿を公開：ミレニアム懸賞問題のブレークスルーを主張</h1><div class="c"><figure class="fg"><div class="pic"><svg class="ico" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="#0c0a09" stroke-width="3" aria-hidden="true"><rect x="12" y="10" width="48" height="52"/><path d="M22 24h28M22 34h28M22 44h16"/></svg><img src="https://img.36krcdn.com/hsossms/20261229/v2_4be4d601ff644ffeac587de27fb6cafa@5091053@ai_oswg924306oswg1053oswg495_img_png~tplv-1marlgjv7f-ai-v3:600:400:600:400:q70.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div><figcaption>画像: eu.36kr.com（出典元より引用）</figcaption></figure><div class="sec"><h2>出来事</h2><p>OpenAIはクリスマスに数学界へ向けて、GitHub上に8本の数学的原稿（総計2,478ページ）を公開し、ミレニアム懸賞問題に関するブレークスルーを主張した。この大規模な数学的成果の公開は、AIが高度な理論数学の領域において新たな成果をもたらす可能性を示唆している。数学コミュニティおよびAI研究者の間で大きな注目を集めている。</p></div><div class="sec"><h2>要因（背景）</h2><p>OpenAIがGitHub上で総計2,478ページに及ぶ8本の数学的原稿を公開し、ミレニアム懸賞問題におけるブレークスルーを主張したことによる。</p></div></div><div class="foot"><span>出典: <a href="https://eu.36kr.com/en/p/4132476310218500" target="_blank" rel="noopener">eu.36kr.com</a>（2026-12-29）　2026-12-29</span><span>8 / 10</span></div></section>
+<section class="slide" data-kind="article"><div class="top"><span class="badge">研究・論文</span><span class="meter">インパクト<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="インパクト High"><rect x="0" y="18" width="30" height="8" fill="#0c0a09"/><rect x="40" y="10" width="30" height="16" fill="#0c0a09"/><rect x="80" y="2" width="30" height="24" fill="#0c0a09"/></svg><span>High</span></span><span class="no">No.04（2/2）</span></div><h1>OpenAI、2,478ページの原稿を公開：ミレニアム懸賞問題のブレークスルーを主張</h1><div class="c"><div class="sec"><h2>影響</h2><p>AIによる高度な推論能力の限界を押し広げ、数学や科学技術の基礎研究におけるAIの有用性と信頼性にパラダイムシフトをもたらす可能性があるため</p></div><div class="sec"><h2>ビジネスへの影響の整理</h2><table class="bi"><tr><th>影響を受ける業界・機能</th><td>製薬、素材開発、金融工学など高度な数理計算を必要とするR&amp;D部門および学術研究機関</td></tr><tr><th>変化のメカニズム</th><td>AIが難解な数学的証明や基礎研究を支援・主導できるようになることで、技術革新のスピードとアプローチが根本から変化するため</td></tr><tr><th>日本企業への影響</th><td>日本の大学や研究機関、先端メーカーにおいても、数理科学分野でのAI活用や共同研究のあり方に大きな影響を与えると推察される</td></tr><tr><th>時間軸</th><td>長期。学術的な検証や実用化へのプロセスに時間がかかるため（60字以内）</td></tr></table></div><div class="sec hi"><h2>打ち手</h2><p>高度な数理モデリングや最適化を必要とする研究開発部門は、AIを活用した高度な推論・証明支援ツールの可能性を再評価し、先端科学技術分野への応用検討を進めるべきである。</p></div></div><div class="foot"><span>出典: <a href="https://eu.36kr.com/en/p/4132476310218500" target="_blank" rel="noopener">eu.36kr.com</a>（2026-12-29）　2026-12-29</span><span>9 / 10</span></div></section>
+<section class="slide"><div class="top"><span class="badge">SUMMARY</span></div><h1>本日の4件はいずれもインパクト High</h1><div class="c"><table class="mx"><colgroup><col style="width:56px"><col style="width:400px"><col><col style="width:136px"></colgroup><tr><th>No.</th><th>出来事</th><th>影響を受ける業界・機能</th><th>時間軸</th></tr><tr><td class="n">01</td><td class="t">トランプ氏、厳格なAI輸出管理法案への署名を拒否するも成立を容認</td><td>半導体製造装置メーカーおよび中国市場向けにAIハードウェアを供給するテック企業の経営企画・調達部門</td><td>短期</td></tr><tr><td class="n">02</td><td class="t">Nvidiaの最大のリスク：顧客が競合になるとき</td><td>AIインフラを提供するハイパースケーラーおよび半導体業界の投資家・経営層</td><td>中期</td></tr><tr><td class="n">03</td><td class="t">「Claude」アプリに未公表の端末情報収集モジュール、Anthropicが削除・経緯説明</td><td>法人向けにAIデスクトップアプリを導入する企業のセキュリティ部門およびコンプライアンス担当者</td><td>短期</td></tr><tr><td class="n">04</td><td class="t">OpenAI、2,478ページの原稿を公開：ミレニアム懸賞問題のブレークスルーを主張</td><td>製薬、素材開発、金融工学など高度な数理計算を必要とするR&amp;D部門および学術研究機関</td><td>長期</td></tr></table></div><div class="foot"><span>AI Top Pick　2026-12-29</span><span>10 / 10</span></div></section>
+<div class="pager"><button id="prev" aria-label="前へ">←</button><button id="next" aria-label="次へ">→</button></div>
+<script>
+(function(){var s=[].slice.call(document.querySelectorAll('.slide')),i=0,n=s.length;
+function fit(){s.forEach(function(e){var c=e.querySelector('.c'),f=30,h=300,p=e.querySelector('.pic');if(e.classList.contains('cover'))f=28;
+function set(){e.style.setProperty('--fs',f+'px');if(p)p.style.height=h+'px'}function over(){return c.scrollHeight>c.clientHeight+1}set();
+while(over()&&f>26){f--;set()}while(over()&&p&&h>200){h-=20;set()}while(over()&&f>22){f--;set()}})}
+function k(){var v=Math.min(innerWidth/1080,innerHeight/1080);document.documentElement.style.setProperty('--k',v)}
+function show(j){i=Math.max(0,Math.min(n-1,j));s.forEach(function(e,x){e.classList.toggle('on',x===i)});
+if(history.replaceState)history.replaceState(null,'','#'+(i+1))}
+function go(d){show(i+d)}
+function hash(){var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1)}
+addEventListener('resize',k);k();fit();addEventListener('load',fit);hash();addEventListener('hashchange',hash);
+addEventListener('keydown',function(e){var c=e.key;
+if(c==='ArrowRight'||c==='PageDown'||c===' ')go(1);else if(c==='ArrowLeft'||c==='PageUp')go(-1);
+else if(c==='Home')show(0);else if(c==='End')show(n-1)});
+addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();show(parseInt(g.getAttribute('data-go'),10)-1);return}
+if(e.target.closest('a,button'))return;go(e.clientX<innerWidth*0.3?-1:1)});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+document.getElementById('prev').onclick=function(){go(-1)};document.getElementById('next').onclick=function(){go(1)};
+})();
+</script>
+</body></html>
